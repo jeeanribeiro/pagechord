@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+
+# WXT
+.output/
+.wxt/
+stats.html
+stats-*.json
+web-ext.config.ts
+
+# Test artifacts
+test-results/
+playwright-report/
+blob-report/
+coverage/
+
+# Editors and OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+*.log
+
+# Environment
+.env
+.env.*

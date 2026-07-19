@@ -1,0 +1,50 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans:
+    system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif,
+    'Apple Color Emoji', 'Segoe UI Emoji';
+  --font-mono:
+    ui-monospace, 'Cascadia Code', 'Source Code Pro', Menlo, Consolas, 'DejaVu Sans Mono', monospace;
+
+  --color-ink-950: #0b0d13;
+  --color-ink-900: #10131c;
+  --color-ink-850: #141826;
+  --color-ink-800: #1a1f30;
+  --color-ink-700: #252c42;
+  --color-ink-600: #39415c;
+  --color-ink-400: #8b93ab;
+  --color-ink-300: #aeb5c9;
+  --color-ink-100: #e8eaf2;
+
+  --color-glow-500: #d946ef;
+  --color-glow-600: #c026d3;
+  --color-spark-500: #8b5cf6;
+}
+
+::selection {
+  background: color-mix(in oklab, var(--color-glow-500) 35%, transparent);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-ink-600) transparent;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--color-ink-950);
+  color: var(--color-ink-100);
+}
+
+/* CodeMirror sizing inside the manager editor pane */
+.cm-editor {
+  height: 100%;
+  font-size: 13px;
+}
+.cm-editor.cm-focused {
+  outline: none;
+}
+.cm-scroller {
+  font-family: var(--font-mono) !important;
+}
