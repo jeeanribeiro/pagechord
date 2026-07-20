@@ -31,8 +31,8 @@ export default defineBackground(() => {
   });
 
   chrome.runtime.onMessage.addListener(
-    (message: BgRequest, _sender, sendResponse: (response: BgResponse) => void) => {
-      void handleMessage(message).then(
+    (message: BgRequest, sender, sendResponse: (response: BgResponse) => void) => {
+      void handleMessage(message, sender.tab?.id).then(
         (data) => sendResponse({ ok: true, data }),
         (error: unknown) =>
           sendResponse({
@@ -69,15 +69,18 @@ export default defineBackground(() => {
   });
 });
 
-async function handleMessage(message: BgRequest): Promise<RunOutcome> {
+async function handleMessage(
+  message: BgRequest,
+  senderTabId: number | undefined,
+): Promise<RunOutcome> {
   switch (message.type) {
     case 'run-script': {
-      const tab = await resolveTargetTab(message.tabId);
+      const tab = await resolveTargetTab(message.tabId, senderTabId);
       if (tab.id === undefined) throw new Error('Target tab has no id.');
       return runScriptById(message.scriptId, tab.id, message.capture === true);
     }
     case 'run-code': {
-      const tab = await resolveTargetTab(message.tabId);
+      const tab = await resolveTargetTab(message.tabId, senderTabId);
       if (tab.id === undefined) throw new Error('Target tab has no id.');
       return executeOnTab(tab.id, message.code, message.world, message.capture === true);
     }
@@ -113,19 +116,24 @@ async function runSlot(slot: number, tabId: number | undefined): Promise<void> {
 
 /**
  * Picks the tab a palette-run should target. Normally that is the active tab;
- * when the palette itself is open as a tab (pinned, or during tests) the most
- * recently used web tab is used instead.
+ * when the palette itself is open as a tab (pinned, or during tests) the
+ * sender's own tab is excluded and the most recently used web tab is used
+ * instead. The sender tab id is only set when the message comes from an
+ * extension page loaded as a tab — a real action popup has no tab.
  */
-async function resolveTargetTab(preferredTabId?: number): Promise<chrome.tabs.Tab> {
+async function resolveTargetTab(
+  preferredTabId?: number,
+  senderTabId?: number,
+): Promise<chrome.tabs.Tab> {
   if (preferredTabId !== undefined) {
     return chrome.tabs.get(preferredTabId);
   }
   const [active] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
-  if (active && isRunnableTab(active)) return active;
+  if (active && active.id !== senderTabId && isRunnableTab(active)) return active;
 
   const tabs = await chrome.tabs.query({});
   const candidates = tabs
-    .filter(isRunnableTab)
+    .filter((tab) => tab.id !== senderTabId && isRunnableTab(tab))
     .sort((a, b) => (b.lastAccessed ?? 0) - (a.lastAccessed ?? 0));
   const best = candidates[0];
   if (!best) throw new Error('No web page tab found to run on.');
