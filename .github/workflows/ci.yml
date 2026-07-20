@@ -33,6 +33,9 @@ jobs:
           name: bookmarklet-plus-chrome
           path: .output/*-chrome.zip
           if-no-files-found: error
+          # .output/ is a dot-directory; without this the artifact silently
+          # resolves to zero files and the step errors out.
+          include-hidden-files: true
 
   e2e:
     name: Extension e2e (Playwright)
