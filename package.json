@@ -2,7 +2,7 @@
   "name": "bookmarklet-plus",
   "description": "Give bookmarklets superpowers: organize, edit, sync, and run them anywhere — even on CSP-locked pages.",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "type": "module",
   "license": "MIT",
   "author": "Jean Ribeiro <contact@jeanribeiro.dev>",
