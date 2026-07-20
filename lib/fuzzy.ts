@@ -22,16 +22,12 @@ function isWordStart(target: string, index: number): boolean {
   return prev === prev.toLowerCase() && cur === cur.toUpperCase() && /[a-z]/i.test(cur);
 }
 
-/**
- * Matches `query` as a subsequence of `target`.
- * Returns null when the query does not match at all.
- */
-export function fuzzyMatch(query: string, target: string): FuzzyResult | null {
-  const q = query.trim().toLowerCase();
-  if (q.length === 0) return { score: 0, indices: [] };
-  const t = target.toLowerCase();
-  if (q.length > t.length) return null;
-
+function matchSubsequence(
+  q: string,
+  t: string,
+  target: string,
+  preferWordStarts: boolean,
+): FuzzyResult | null {
   const indices: number[] = [];
   let score = 0;
   let ti = 0;
@@ -41,10 +37,11 @@ export function fuzzyMatch(query: string, target: string): FuzzyResult | null {
     const ch = q[qi];
     let found = -1;
     let foundBonus = -1;
-    // Prefer a word-start occurrence within a short lookahead window.
     for (let i = ti; i < t.length; i++) {
       if (t[i] !== ch) continue;
       if (found === -1) found = i;
+      if (!preferWordStarts) break;
+      // Prefer a word-start occurrence within a short lookahead window.
       if (isWordStart(target, i)) {
         foundBonus = i;
         break;
@@ -69,6 +66,25 @@ export function fuzzyMatch(query: string, target: string): FuzzyResult | null {
   // Shorter targets are better when scores tie.
   score += Math.max(0, 4 - target.length / 16);
   return { score, indices };
+}
+
+/**
+ * Matches `query` as a subsequence of `target`.
+ * Returns null when the query does not match at all.
+ */
+export function fuzzyMatch(query: string, target: string): FuzzyResult | null {
+  const q = query.trim().toLowerCase();
+  if (q.length === 0) return { score: 0, indices: [] };
+  const t = target.toLowerCase();
+  if (q.length > t.length) return null;
+
+  // The word-start preference is greedy: jumping ahead to a "nicer"
+  // occurrence can consume characters the rest of the query still needs
+  // (e.g. "csv" vs "Table to CSV convert" jumps from the "s" in "csv" to the
+  // "s" of a later word and then finds no "v"). Leftmost matching is
+  // complete - if any subsequence embedding exists it finds one - so use it
+  // as a fallback before declaring a miss.
+  return matchSubsequence(q, t, target, true) ?? matchSubsequence(q, t, target, false);
 }
 
 export interface RankedItem<T> {

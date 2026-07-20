@@ -26,6 +26,17 @@ describe('fuzzyMatch', () => {
     const scattered = fuzzyMatch('out', 'About the mouth')!;
     expect(prefix.score).toBeGreaterThan(scattered.score);
   });
+
+  it('falls back when the word-start preference overshoots', () => {
+    // The greedy pass jumps from the "s" inside "csv" to the word-start "s"
+    // of "stuff", leaving no "v" to match. The exact substring still exists,
+    // so this must match.
+    const result = fuzzyMatch('csv', 'Table to CSV convert stuff');
+    expect(result).not.toBeNull();
+    expect(result?.indices).toEqual([9, 10, 11]);
+    // Same shape with a hyphenated name plus appended tag text.
+    expect(fuzzyMatch('hi-vis', 'Imported hi-vis imported bookmarks bar')).not.toBeNull();
+  });
 });
 
 describe('fuzzyFilter', () => {
