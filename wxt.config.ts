@@ -4,7 +4,11 @@ import { defineConfig } from 'wxt';
 // See https://wxt.dev/api/config.html
 export default defineConfig({
   modules: ['@wxt-dev/module-svelte'],
-  manifest: {
+  manifest: ({ mode }) => ({
+    // The e2e build grants host access to the local test server so Playwright
+    // can exercise background-tab injection without native permission
+    // prompts. The production build ships with activeTab only.
+    ...(mode === 'e2e' ? { host_permissions: ['http://localhost/*', 'http://127.0.0.1/*'] } : {}),
     name: 'Bookmarklet Plus',
     short_name: 'Bookmarklet+',
     description:
@@ -51,7 +55,7 @@ export default defineConfig({
         description: 'Run the bookmarklet bound to slot 4',
       },
     },
-  },
+  }),
   vite: () => ({
     plugins: [tailwindcss()],
   }),
