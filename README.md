@@ -35,6 +35,8 @@ Open the palette on the target site and choose **Manage → Visual action**. Cli
 
 ![The visual action builder](docs/assets/builder.png)
 
+## Custom actions
+
 For JavaScript, start with **New script** or make a JavaScript copy of a visual action. Enable **Allow User Scripts** in Chrome's PageChord details to run custom code. Built-in actions and visual recipes work without this switch. Only use code you trust. You can use `params` for the parameter field, log values to the test console and return a promise. For example, this script reports how many links match your input.
 
 ```js
