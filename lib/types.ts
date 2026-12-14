@@ -2,7 +2,18 @@
 export type World = 'MAIN' | 'ISOLATED';
 
 /** A stored bookmarklet with all of its metadata. */
+export interface Recipe {
+  selector: string;
+  op: 'hide' | 'copy' | 'extract' | 'replace' | 'style';
+  value: string;
+  host?: string;
+}
 export interface Bookmarklet {
+  kind?: 'builtin' | 'visual' | 'script';
+  recipe?: Recipe;
+  missing?: boolean;
+  deviceOnly?: boolean;
+  collection?: string;
   id: string;
   name: string;
   /** Emoji used as the script's icon in lists and menus. */
@@ -34,6 +45,8 @@ export interface AutoRunRule {
 export interface Settings {
   /** Global kill-switch for auto-run rules. */
   autoRun: boolean;
+  theme?: 'system' | 'light' | 'dark';
+  grid?: boolean;
   /** Format code with Prettier when saving in the manager. */
   formatOnSave: boolean;
 }
@@ -45,28 +58,10 @@ export const DEFAULT_SETTINGS: Settings = {
 
 /** Versioned JSON export bundle. */
 export interface ExportBundle {
-  version: 1;
+  version: 1 | 2;
   exportedAt: string;
   scripts: Bookmarklet[];
   rules: AutoRunRule[];
-}
-
-/** A console line captured during a test run. */
-export interface CapturedLog {
-  level: 'log' | 'info' | 'warn' | 'error';
-  text: string;
-}
-
-/** Result of executing a bookmarklet on a tab. */
-export interface RunOutcome {
-  ok: boolean;
-  /** Which injection mechanism ended up being used. */
-  via: 'userScripts' | 'scripting' | null;
-  error?: string;
-  /** True when the page CSP blocked eval and no CSP-proof path was available. */
-  cspBlocked?: boolean;
-  logs?: CapturedLog[];
-  result?: string | null;
 }
 
 /** Creates a new Bookmarklet with sensible defaults. */

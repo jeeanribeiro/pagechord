@@ -70,3 +70,8 @@ export function hostFromUrl(url: string): string | null {
     return null;
   }
 }
+
+/** Never treat temporary activeTab access as consent to run automatically. */
+export async function hasSiteAccess(host: string) {
+  return chrome.permissions.contains({ origins: [toOriginPattern(host)] });
+}

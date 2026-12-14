@@ -1,117 +1,35 @@
-# Architecture
+# PageChord architecture
 
-Bookmarklet Plus is a Manifest V3 Chrome extension built with
-[WXT](https://wxt.dev) + Svelte 5 + Tailwind 4 + strict TypeScript.
+PageChord uses Manifest V3, WXT, Svelte 5, TypeScript and Tailwind. It bundles its own code, fonts and icons. The public website never sends commands to installed extensions.
 
-```
-entrypoints/
-  background.ts     service worker: run routing, slots, menus, auto-run
-  popup/            command palette (action popup)
-  manager/          full-page editor (options_ui, opens in a tab)
-lib/
-  storage.ts        sync-first storage with local overflow
-  exec.ts           the CSP-aware execution engine
-  bookmarklet.ts    javascript: URL codec
-  fuzzy.ts          palette fuzzy matcher
-  rules.ts          auto-run host matching
-  importer.ts       bookmarks-bar import + JSON bundles
-  gallery.ts        starter gallery
-```
+## Entry points
 
-## Why classic bookmarklets broke
+- The popup in `entrypoints/popup` owns search, keyboard navigation, action parameters, results and downloads. The overlay loads the same UI in an extension iframe, inside a closed shadow root. The background gives it a one-time session token scoped to the originating tab.
+- The manager in `entrypoints/manager` edits a working copy. Local draft keys are separate from saved versions. Each editor instance belongs to a script ID. CodeMirror transactions persist across keystrokes and a theme compartment updates independently.
+- The service worker in `entrypoints/background.ts` handles commands, context menus, on-install migration, checked requests and optional site rules. A test run never selects a different tab as a fallback.
 
-A bookmarklet is a `javascript:` URL. Clicking one is treated as **inline
-script**, so any page whose `Content-Security-Policy` sets `script-src`
-without `'unsafe-inline'` — which today includes GitHub, Google properties,
-most banks, and virtually every security-conscious site — silently ignores
-the click. On top of that, Chrome's bookmark manager offers no editor, no
-search that understands code, and no organization beyond folders.
+## Action execution
 
-## The execution model
+`lib/catalog.json` defines the 42 stable keys and their search metadata. Both the packaged library and the public action guides use this catalog. In `lib/actions.ts`, context inspection gathers counts and flags in the top frame. Ranking combines contextual availability, text matching, user pins and local history. The worker verifies the current URL and injects into the specific document ID captured during connection.
 
-Manifest V3 forbids remote code but explicitly allows _user_ scripts through
-two APIs. `lib/exec.ts` tries them in order of robustness:
+| Kind    | Implementation                                                                                                                           |
+| ------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| builtin | A stable key dispatches to packaged code in `lib/page.ts` through Chrome scripting.                                                      |
+| visual  | An operation, selector, optional domain and value invoke a fixed set of handlers in the same isolated world.                             |
+| script  | `lib/exec.ts` uses Acorn to locate a final expression, wraps the user's code for async results and logs and invokes Chrome user scripts. |
 
-```
-runScript(code, world)
-  │
-  ├─ 1. chrome.userScripts.execute()          Chrome 135+, user-enabled
-  │      injects the raw source string
-  │      world: MAIN or USER_SCRIPT
-  │      ✓ exempt from the page CSP entirely
-  │
-  └─ 2. chrome.scripting.executeScript()      always available
-         injects a serialized runner function
-         that calls indirect eval(code)
-         world: MAIN or ISOLATED
-         ✗ page CSP can block eval in MAIN world
-           → detected and surfaced with a fix-it hint
-```
+User scripts require the Chrome toggle. A missing API returns instructions. There is no eval fallback. Scripts in the main world can interact with page code. The isolated choice maps to the user script world. A timeout reports uncertainty because the browser can keep the task running. Packaged toggles retain undo callbacks for the current top document. Reloading ends that state.
 
-| Page CSP                          | `javascript:` URL | scripting + eval | userScripts.execute |
-| --------------------------------- | ----------------- | ---------------- | ------------------- |
-| none                              | ✓                 | ✓                | ✓                   |
-| `script-src 'self' 'unsafe-eval'` | ✗                 | ✓                | ✓                   |
-| `script-src 'self'` (strict)      | ✗                 | ✗ (hint shown)   | ✓                   |
+## Persistence
 
-The Playwright e2e suite serves test pages with exactly these three CSP
-profiles and asserts the table above.
+Chrome sync stores small records under `script:<id>`, settings, favorites and rules. Local storage holds overflow source under `code:<id>`, device-only records, drafts, history, usage and product comparisons. A record with a missing body is explicitly unavailable. The manager prevents saving an incomplete backup.
 
-### Worlds
+The v1 migration takes a local snapshot before setting schema 2. The packaged catalog is available immediately and needs no asynchronous seeding. JSON import validates the version and identifiers, shows source for review and requires an explicit conflict decision to replace a saved action. Replaced actions enter version history. Imported site rules start disabled.
 
-Each script chooses its execution world:
+## Permissions
 
-- **MAIN** (default) — sees the page's own JavaScript globals, exactly like a
-  classic bookmarklet. Required for scripts that poke at the page's SPA state.
-- **ISOLATED / USER_SCRIPT** — a private sandbox next to the page. Same DOM,
-  separate globals. Useful when the page monkey-patches prototypes or when a
-  script should not collide with page code.
+Manual execution uses temporary access to the current site. Only a bookmark scan requests bookmarks. Site rules request a matching origin and check the grant before automatic execution. See [the listing](docs/store/listing.md) for the full permission rationale. Only the e2e build grants the fixture origins during installation.
 
-### Why the userScripts toggle?
+## Testing and publishing
 
-`chrome.userScripts` only becomes available after the user flips **Allow User
-Scripts** for the extension (`chrome://extensions`, Chrome 138+; Developer
-Mode on older versions). That is a deliberate Chrome policy decision — an
-extension executing arbitrary strings is a user-script manager by definition.
-Bookmarklet Plus works without it (path 2), and the settings page shows
-exactly which engine is active.
-
-## Permission philosophy
-
-The default install is **activeTab + scripting + storage + contextMenus
-(+ userScripts, dormant until the toggle)**. The extension can only touch a
-page when you invoke it on that page.
-
-Everything broader is opt-in at the moment of use:
-
-- `bookmarks` — requested when you click "Import from bookmarks bar".
-- Per-host access — requested when you create an auto-run rule for a host.
-- All-sites access — an explicit button in settings, needed only for running
-  on background tabs and auto-run everywhere.
-
-## Storage layout
-
-`chrome.storage.sync` gives 100 KB total / 8 KB per item, synced across the
-user's devices. Bookmarklets are usually tiny, but not always, so
-`lib/storage.ts` picks a layout per script:
-
-1. record + code inline in sync (fits in one item),
-2. record in sync, body overflowed to `chrome.storage.local` behind a
-   pointer (`codeInLocal`),
-3. whole record in local when the sync total quota is exhausted.
-
-Reads merge both areas; the newer `updatedAt` wins. The unit tests enforce
-this against a fake `chrome.storage` that implements the real quota numbers.
-
-## Testing strategy
-
-- **Vitest** covers the pure core: storage layout decisions, URL codec,
-  fuzzy ranking, host-rule matching, import dedupe, bundle validation, and
-  gallery integrity (every entry must parse via `new Function`).
-- **Playwright** drives the real packed extension in Chromium
-  (`launchPersistentContext` + `--load-extension`): gallery seeding, palette
-  search-and-run with DOM assertions on the target page, the CSP matrix
-  above, manager editing, and the capture-console test run. The e2e build
-  grants host access to `localhost` only (see `wxt.config.ts`) because
-  granting `activeTab` requires a real user gesture on browser UI, which
-  automation cannot produce; the store build keeps the minimal footprint.
+Vitest exercises parsing, conversion, storage, search, migration and permissions. Playwright runs the unpacked extension in a fresh Chromium profile against local fixtures. The website generator in `scripts/site.mjs` creates the home page, privacy page, action pages and self-hosted assets. CI uses a production build for the public ZIP. See [Releasing](RELEASING.md).

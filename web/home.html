@@ -1,0 +1,187 @@
+<section class="hero">
+  <div class="pitch">
+    <div class="eyebrow"><i></i> Open source · Chrome extension</div>
+    <h1>Powerful actions<br />for <em>every page.</em></h1>
+    <p class="lead">
+      Export a table, inspect a font or turn a selection into a quote. Press <kbd>Alt</kbd>
+      <kbd>B</kbd> to bring up the right tools for the page you’re on.
+    </p>
+    <div class="ctas">@install<a href="#install">How to install</a></div>
+    <small>Free forever · Chrome 138+ · No sign-in</small>
+  </div>
+  <div class="playground">
+    <div class="ribbons" aria-hidden="true"></div>
+    <div class="demo">
+      <div class="top">
+        @brand<select aria-label="Demo page" id="context">
+          <option value="report">report.example</option>
+          <option value="article">article.example</option>
+          <option value="design">design.example</option>
+        </select>
+      </div>
+      <div id="palette">
+        <label
+          >@icon(Search)<input
+            type="search"
+            aria-label="Search demo actions"
+            id="query"
+            placeholder="Search actions or shortcuts"
+          /><kbd>Alt B</kbd></label
+        >
+        <div id="commands"></div>
+      </div>
+      <div id="preview" hidden>
+        <button id="back">@icon(ArrowLeft) Back to actions</button>
+        <div id="result" aria-live="polite"></div>
+      </div>
+      <div class="base">
+        <span>↑ ↓ Navigate &nbsp; ↵ Run</span><span>@icon(MousePointer2) Interactive demo</span>
+      </div>
+    </div>
+  </div>
+</section>
+<section id="actions">
+  <div class="sectiontitle">
+    <div>
+      <span class="eyebrow">Action library</span>
+      <h2>42 tools, one shortcut.</h2>
+    </div>
+    <label
+      >@icon(Search)<input
+        type="search"
+        aria-label="Filter actions"
+        id="filter"
+        placeholder="Find an action"
+    /></label>
+  </div>
+  <div id="filters">@filters</div>
+  <div class="catalog">@catalog</div>
+  <p hidden id="empty">No matching actions. Try a different search.</p>
+  <button id="more">Show all actions @icon(ChevronDown)</button>
+</section>
+<section id="guide" class="split">
+  <div>
+    <span class="eyebrow">Visual actions</span>
+    <h2>Teach it your routine.</h2>
+    <p>
+      Pick an element on the page, choose what to do with it and save your action. Try hiding the
+      announcement on this sample page.
+    </p>
+    <p>
+      Prefer JavaScript? Open the editor, test on a specific tab and compare saved versions. Your
+      drafts stay separate until you save.
+    </p>
+    <a href="https://github.com/jeeanribeiro/pagechord#custom-actions"
+      >Developer guide @icon(ArrowUpRight)</a
+    >
+  </div>
+  <div class="builder">
+    <div class="sample">
+      <div id="announcement">Spring collection · Free shipping</div>
+      <h3>Studio Index</h3>
+      <div class="objects"><i></i><i></i><i></i></div>
+    </div>
+    <div class="line"><span class="ico">@icon(Wand)</span><b>Visual action</b></div>
+    <div class="line">
+      <code>.announcement</code
+      ><select aria-label="Choose an operation" id="operation">
+        <option>Hide</option>
+        <option>Recolor</option>
+        <option>Replace text</option>
+      </select>
+    </div>
+    <button id="apply" class="btn primary">@icon(Play) Test action</button>
+  </div>
+</section>
+<section id="install" class="split">
+  <div>
+    <span class="eyebrow">Quick start</span>
+    <h2>Install from GitHub.</h2>
+    <p>
+      PageChord is available as an unpacked extension for desktop Chrome. All 42 actions are bundled
+      with the download.
+    </p>
+    @install
+  </div>
+  <ol>
+    <li>Download the ZIP and extract it to a folder you’ll keep.</li>
+    <li>Open <code>chrome://extensions</code> and turn on <b>Developer mode</b>.</li>
+    <li>
+      Choose <b>Load unpacked</b> and select the folder containing <code>manifest.json</code>.
+    </li>
+    <li>
+      Open a regular web page and press <kbd>Alt</kbd> <kbd>B</kbd>. Try <b>Export Tables</b> below.
+    </li>
+  </ol>
+</section>
+<section id="faq" class="split">
+  <div>
+    <span class="eyebrow">FAQ</span>
+    <h2>Good to know.</h2>
+    <p>
+      Need more help? <a href="https://github.com/jeeanribeiro/pagechord/issues">Ask on GitHub</a>.
+    </p>
+  </div>
+  <div>
+    <details open>
+      <summary>Which shortcuts are available?</summary>
+      <table>
+        <thead>
+          <tr>
+            <th>Shortcut</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Alt + B</td>
+            <td>Open palette</td>
+          </tr>
+          <tr>
+            <td>Alt + Shift + B</td>
+            <td>Floating palette</td>
+          </tr>
+          <tr>
+            <td>Ctrl / Cmd + Enter</td>
+            <td>Edit selected action</td>
+          </tr>
+          <tr>
+            <td>Ctrl / Cmd + S</td>
+            <td>Save in editor</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>Customize bindings in <code>chrome://extensions/shortcuts</code>.</p>
+    </details>
+    <details>
+      <summary>Does it work offline?</summary>
+      <p>
+        Built-in page tools work locally. The archive opens an external site. Chrome translation may
+        need a language pack. PageChord has no analytics or account system.
+      </p>
+    </details>
+    <details>
+      <summary>Can I bring my bookmarklets?</summary>
+      <p>
+        Yes. Open Library, choose Import bookmarks or Import JSON and review the changes. To run
+        your own JavaScript, enable Allow User Scripts in Chrome’s extension details. Only import
+        code you trust.
+      </p>
+    </details>
+    <details>
+      <summary>Why are some actions unavailable?</summary>
+      <p>
+        The palette looks for compatible content when you open it. Chrome restricts browser
+        settings, the extension store and some embedded documents. Media actions depend on the
+        player and its permissions.
+      </p>
+    </details>
+    <details>
+      <summary>Can I undo changes?</summary>
+      <p>
+        Look for Undo after changing an element. Reloading also resets temporary page edits. Changes
+        made by your own scripts depend on their code.
+      </p>
+    </details>
+  </div>
+</section>

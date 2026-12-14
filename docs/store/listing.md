@@ -1,77 +1,56 @@
-# Chrome Web Store listing
+# PageChord 2.0.0
 
-Everything needed to fill in the store listing form. Assets live next to this file.
+English (United States) · Productivity · Free · Public distribution
 
-## Basics
+## Short description
 
-- **Name:** Bookmarklet Plus
-- **Category:** Workflow & Planning (alt: Developer Tools)
-- **Summary (132 chars max):**
-  Give bookmarklets superpowers: organize, edit, sync, and run them anywhere — even on CSP-locked pages.
+Run 42 contextual page actions, create visual automations and manage your own JavaScript shortcuts.
 
-## Description
+## Store description
 
-Bookmarklets are the smallest, most personal automation tool ever shipped in a
-browser — and Chrome has left them behind. There is no editor, no search, and on
-any security-conscious site the Content-Security-Policy silently swallows the
-click.
+Press Alt+B on a web page to see what you can do with it. PageChord suggests tools for the tables, links, images, videos and selected text on the current page.
 
-Bookmarklet Plus fixes all of it:
+Turn a report into a spreadsheet. Choose the table you need, preview its rows and copy it to Sheets or download CSV or JSON. Inspect fonts, check image descriptions, review headings or turn a selection into a quote. Pin the actions you use most.
 
-⚡ COMMAND PALETTE — Press the toolbar button (or a shortcut), fuzzy-search your
-scripts, hit Enter. Pinned favorites stay on top; everything is keyboard-first.
+Build your own action without writing code. Pick an element, choose an operation and try it on the connected tab. Hide a banner, extract matching text or change a color. Save it for later and optionally limit it to a domain.
 
-🛡 RUNS WHERE BOOKMARKLETS CAN'T — Scripts are injected through the extension
-APIs (userScripts / scripting), not a javascript: URL, so they work on pages
-whose CSP blocks classic bookmarklets. Flip "Allow User Scripts" once and even
-strict-CSP pages (GitHub, banks) run fine.
+For developers, PageChord includes a JavaScript editor with syntax checks, templates, formatting, drafts, saved versions and test output. Review imports from your bookmarks or a JSON backup. Only run code you trust. Custom scripts require Allow User Scripts in Chrome's extension details.
 
-✏️ A REAL EDITOR — CodeMirror 6 with JavaScript highlighting, Prettier
-format-on-save, per-script name, icon, tags and notes, plus a test-run button
-that captures the page's console output right in the editor.
+Choose a light, dark or automatic theme and use a list or grid. Alt+Shift+B opens the floating palette on compatible sites. Chrome lets you change key assignments.
 
-📥 ONE-CLICK IMPORT — Scan the bookmarks bar and import every javascript:
-bookmark you already have, in one click. JSON export/import for backup and
-sharing.
+Free and open source. No PageChord account, analytics or ads. Built-in actions run in your browser. Chrome can sync small actions and preferences. Larger scripts, drafts and comparison results stay local. Automatic site rules are off initially and require site permission.
 
-🔁 SYNC — Scripts live in Chrome sync storage (with automatic local overflow
-for big ones), so they follow your profile.
+Requires desktop Chrome 138 or newer. Chrome restricts internal and protected pages. Media capture depends on the site's restrictions. On-device translation depends on Chrome availability and may require a language pack.
 
-⌨️ POWER FEATURES — Bind scripts to keyboard shortcuts, run from the right-click
-menu, and opt-in auto-run rules per host.
+## Public links
 
-🎁 STARTER GALLERY — Ships with ten genuinely useful scripts: outline all
-links, zap sticky elements, copy page as Markdown link, color picker, reading
-time, table to CSV, Wayback Machine, and more.
+- [Product and guides](https://jeanribeiro.dev/pagechord/)
+- [Privacy policy](https://jeanribeiro.dev/pagechord/privacy/)
+- [Support](https://github.com/jeeanribeiro/pagechord/issues)
+- [Source](https://github.com/jeeanribeiro/pagechord)
 
-🔒 PRIVATE BY DESIGN — Everything stays in your browser. No servers, no
-analytics, no remote code, zero network requests.
+## Single purpose
 
-Open source: https://github.com/jeeanribeiro/bookmarklet-plus
-
-## Privacy
-
-- **Privacy policy URL:** https://github.com/jeeanribeiro/bookmarklet-plus/blob/main/PRIVACY.md
-- Single purpose: manage and run user-authored bookmarklets.
-- No remote code: all executed code is authored or imported by the user and
-  stored locally; the extension package contains everything else.
+Run user-selected or user-configured page actions on the current web page.
 
 ## Permission justifications
 
-| Permission                  | Justification                                                                                  |
-| --------------------------- | ---------------------------------------------------------------------------------------------- |
-| `activeTab`                 | Run the chosen bookmarklet on the tab the user invoked it on.                                  |
-| `scripting`                 | Inject the user's script into that tab (the MV3 replacement for javascript: URLs).             |
-| `storage`                   | Store the user's scripts and settings; sync them via Chrome profile sync.                      |
-| `contextMenus`              | The "Run bookmarklet" right-click menu.                                                        |
-| `userScripts`               | CSP-proof execution path for user-authored scripts; dormant until the user enables the toggle. |
-| `bookmarks` (optional)      | Requested only when the user clicks "Import from bookmarks bar".                               |
-| Host permissions (optional) | Requested per host when the user creates an auto-run rule, or globally if they opt in.         |
+| Permission           | Use                                                                                                                          |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| activeTab            | Read page context and apply an action on the tab where the user invoked PageChord.                                           |
+| scripting            | Run packaged inspection and transformation functions on the selected document and display the floating palette.              |
+| storage              | Keep the user's custom actions, preferences, drafts, history, rules and comparisons in Chrome storage.                       |
+| contextMenus         | Provide right-click access to the palette and pinned actions.                                                                |
+| userScripts          | Execute trusted JavaScript that the user writes or deliberately imports. The user must enable Chrome's user scripts setting. |
+| bookmarks, optional  | Read the bookmark tree only when the user requests a scan for JavaScript bookmarks. Show candidates for review.              |
+| Optional host access | Request only the site pattern chosen for a domain rule so an action can run after that site loads.                           |
 
-## Assets
+## Data and code
 
-- `icon-512.png` — store icon (512×512)
-- `screenshot-1-palette.png`, `screenshot-2-manager.png`, `screenshot-3-settings.png` — 1280×800
-- `promo-tile.png` — 440×280 small promo tile
+The extension processes page content, URLs and selections in the browser. Chrome may synchronize user-authored actions and preferences according to profile settings. The developer receives no browsing or usage data. PageChord has no remote code feed. All built-in implementations, visual operations and UI assets are packaged. Only an explicit user choice opens a URL in the Internet Archive. Users control exports, bookmark imports and any custom scripts they run. See the privacy policy for local storage and external interactions.
 
-All screenshots are captured from the real extension by `scripts/capture.mjs`.
+## Reviewer notes
+
+No account or credentials are required. Open the product page on a normal Chrome tab, select some text, invoke PageChord and search for Quote Selection. Search for Export Tables to preview the shortcuts table. Use Manage → Visual action to pick an element on that page, test Hide elements and undo it. New script offers a local example and prompts for Chrome's Allow User Scripts setting when necessary. Auto-run is disabled on fresh installs.
+
+Use the 128 px icon from the manifest, the 440 × 280 promotional tile and the five 1280 × 800 screenshots in this directory. The screenshots use a sample report and a temporary library.

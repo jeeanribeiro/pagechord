@@ -1,0 +1,380 @@
+[
+  {
+    "key": "markdown",
+    "name": "Copy as Markdown",
+    "notes": "Copy the page link with any selected text.",
+    "icon": "ClipboardCopy",
+    "words": "md quote link",
+    "needs": "",
+    "category": "Productivity"
+  },
+  {
+    "key": "clean",
+    "name": "Clean URL",
+    "notes": "Remove tracking parameters and copy the link.",
+    "icon": "Eraser",
+    "words": "utm tracking",
+    "needs": "",
+    "category": "Productivity"
+  },
+  {
+    "key": "details",
+    "name": "Copy Page Details",
+    "notes": "Copy the title, address and description.",
+    "icon": "FileText",
+    "words": "title metadata",
+    "needs": "",
+    "category": "Productivity"
+  },
+  {
+    "key": "tables",
+    "name": "Export Tables",
+    "notes": "Preview and export a table to CSV, JSON or a spreadsheet.",
+    "icon": "Table2",
+    "words": "csv xlsx excel sheets data",
+    "needs": "tables",
+    "category": "Productivity"
+  },
+  {
+    "key": "links",
+    "name": "Extract Links",
+    "notes": "Collect unique links from this page.",
+    "icon": "ListTree",
+    "words": "href url",
+    "needs": "links",
+    "category": "Productivity"
+  },
+  {
+    "key": "products",
+    "name": "Compare Products",
+    "notes": "Save a product to compare prices on this device.",
+    "icon": "ShoppingBag",
+    "words": "offers shopping price",
+    "needs": "product",
+    "category": "Productivity"
+  },
+  {
+    "key": "color",
+    "name": "Color Picker",
+    "notes": "Sample a pixel and copy its hex color.",
+    "icon": "Pipette",
+    "words": "eyedropper hex",
+    "needs": "",
+    "category": "Design"
+  },
+  {
+    "key": "palette",
+    "name": "Color Palette",
+    "notes": "Find the most used colors in visible styles.",
+    "icon": "Palette",
+    "words": "swatches rgb",
+    "needs": "",
+    "category": "Design"
+  },
+  {
+    "key": "fonts",
+    "name": "Font Inspector",
+    "notes": "Inspect typefaces, sizes and weights.",
+    "icon": "Type",
+    "words": "typography family",
+    "needs": "",
+    "category": "Design"
+  },
+  {
+    "key": "dimensions",
+    "name": "Element Dimensions",
+    "notes": "Pick an element to measure its bounding box.",
+    "icon": "Ruler",
+    "words": "size width height",
+    "needs": "",
+    "category": "Design"
+  },
+  {
+    "key": "images",
+    "name": "Image Inspector",
+    "notes": "Check image size, format and alternative text.",
+    "icon": "Image",
+    "words": "src dimensions",
+    "needs": "images",
+    "category": "Design"
+  },
+  {
+    "key": "contrast",
+    "name": "Contrast Checker",
+    "notes": "Check text against solid backgrounds for AA contrast.",
+    "icon": "Contrast",
+    "words": "wcag accessibility",
+    "needs": "",
+    "category": "Design"
+  },
+  {
+    "key": "json",
+    "name": "JSON Viewer",
+    "notes": "Format JSON from selected text or the document.",
+    "icon": "Braces",
+    "words": "pretty format",
+    "needs": "",
+    "category": "Development"
+  },
+  {
+    "key": "edit",
+    "name": "Edit Page",
+    "notes": "Temporarily edit text on this page.",
+    "icon": "PencilLine",
+    "words": "design mode",
+    "needs": "",
+    "category": "Development"
+  },
+  {
+    "key": "outline",
+    "name": "Outline all links",
+    "notes": "Highlight link targets on this page.",
+    "icon": "Link2",
+    "words": "highlight urls",
+    "needs": "links",
+    "category": "Development"
+  },
+  {
+    "key": "css",
+    "name": "CSS Inspector",
+    "notes": "Select an element to inspect its computed styles.",
+    "icon": "Scan",
+    "words": "style selector",
+    "needs": "",
+    "category": "Development"
+  },
+  {
+    "key": "grid",
+    "name": "Show Grid",
+    "notes": "Overlay a twelve-column layout grid.",
+    "icon": "Grid3x3",
+    "words": "layout",
+    "needs": "",
+    "category": "Development"
+  },
+  {
+    "key": "semantic",
+    "name": "Inspect Semantic Elements",
+    "notes": "Review headings, landmarks and their roles.",
+    "icon": "PanelsTopLeft",
+    "words": "a11y html",
+    "needs": "",
+    "category": "Development"
+  },
+  {
+    "key": "reader",
+    "name": "Reader Mode",
+    "notes": "Read the main content without distractions.",
+    "icon": "BookOpen",
+    "words": "article clean",
+    "needs": "article",
+    "category": "Reading"
+  },
+  {
+    "key": "sticky",
+    "name": "Hide Sticky Elements",
+    "notes": "Temporarily hide fixed bars and overlays.",
+    "icon": "PanelTopClose",
+    "words": "zap header cleanup",
+    "needs": "",
+    "category": "Reading"
+  },
+  {
+    "key": "reading",
+    "name": "Reading time",
+    "notes": "Estimate reading time at 220 words per minute.",
+    "icon": "Timer",
+    "words": "words read",
+    "needs": "article",
+    "category": "Reading"
+  },
+  {
+    "key": "typography",
+    "name": "Adjust Typography",
+    "notes": "Increase text size and line spacing.",
+    "icon": "ALargeSmall",
+    "words": "read font",
+    "needs": "",
+    "category": "Reading"
+  },
+  {
+    "key": "focus",
+    "name": "Focus Paragraph",
+    "notes": "Select a paragraph and dim its surroundings.",
+    "icon": "Focus",
+    "words": "spotlight",
+    "needs": "article",
+    "category": "Reading"
+  },
+  {
+    "key": "wayback",
+    "name": "Wayback Machine",
+    "notes": "Open the public URL in the Internet Archive.",
+    "icon": "History",
+    "words": "archive cache",
+    "needs": "",
+    "category": "Reading"
+  },
+  {
+    "key": "translate",
+    "name": "Translate Selection",
+    "notes": "Translate locally using Chrome language packs.",
+    "icon": "Languages",
+    "words": "language",
+    "needs": "selection",
+    "category": "Text"
+  },
+  {
+    "key": "count",
+    "name": "Word Count",
+    "notes": "Count words and characters in your selection.",
+    "icon": "WholeWord",
+    "words": "letters",
+    "needs": "selection",
+    "category": "Text"
+  },
+  {
+    "key": "case",
+    "name": "Change Case",
+    "notes": "Convert a selection to upper, lower or title case.",
+    "icon": "CaseSensitive",
+    "words": "uppercase lowercase",
+    "needs": "selection",
+    "category": "Text"
+  },
+  {
+    "key": "plain",
+    "name": "Remove Formatting",
+    "notes": "Copy selected text without formatting.",
+    "icon": "RemoveFormatting",
+    "words": "paste plain",
+    "needs": "selection",
+    "category": "Text"
+  },
+  {
+    "key": "quote",
+    "name": "Quote Selection",
+    "notes": "Copy selected text with a source citation.",
+    "icon": "TextQuote",
+    "words": "cite reference",
+    "needs": "selection",
+    "category": "Text"
+  },
+  {
+    "key": "replace",
+    "name": "Find and Replace",
+    "notes": "Replace literal text on this page temporarily.",
+    "icon": "Replace",
+    "words": "substitute",
+    "needs": "",
+    "category": "Text"
+  },
+  {
+    "key": "meta",
+    "name": "Meta Tags",
+    "notes": "Inspect document metadata and descriptions.",
+    "icon": "Tags",
+    "words": "description",
+    "needs": "",
+    "category": "SEO"
+  },
+  {
+    "key": "og",
+    "name": "Open Graph",
+    "notes": "Review social previews and card metadata.",
+    "icon": "Share2",
+    "words": "twitter preview",
+    "needs": "",
+    "category": "SEO"
+  },
+  {
+    "key": "headings",
+    "name": "Heading Structure",
+    "notes": "Inspect the heading hierarchy and skipped levels.",
+    "icon": "ListOrdered",
+    "words": "headings h1",
+    "needs": "",
+    "category": "SEO"
+  },
+  {
+    "key": "schema",
+    "name": "Structured Data",
+    "notes": "Explore embedded JSON-LD blocks.",
+    "icon": "FileJson",
+    "words": "schema markup",
+    "needs": "",
+    "category": "SEO"
+  },
+  {
+    "key": "alt",
+    "name": "Image Alt Audit",
+    "notes": "Find missing and empty image descriptions.",
+    "icon": "ImageOff",
+    "words": "alt accessibility",
+    "needs": "images",
+    "category": "SEO"
+  },
+  {
+    "key": "canonical",
+    "name": "Canonical URL",
+    "notes": "Check which URL is marked as canonical.",
+    "icon": "Globe",
+    "words": "seo url",
+    "needs": "",
+    "category": "SEO"
+  },
+  {
+    "key": "speed",
+    "name": "Playback Speed",
+    "notes": "Set audio and video playback speed.",
+    "icon": "Gauge",
+    "words": "rate",
+    "needs": "media",
+    "category": "Media"
+  },
+  {
+    "key": "pip",
+    "name": "Picture-in-Picture",
+    "notes": "Float a video above other windows.",
+    "icon": "PictureInPicture",
+    "words": "pip",
+    "needs": "video",
+    "category": "Media"
+  },
+  {
+    "key": "frame",
+    "name": "Capture Frame",
+    "notes": "Save the current video frame as a PNG.",
+    "icon": "Camera",
+    "words": "screenshot",
+    "needs": "video",
+    "category": "Media"
+  },
+  {
+    "key": "loop",
+    "name": "Video Loop",
+    "notes": "Toggle looping for videos on this page.",
+    "icon": "Repeat2",
+    "words": "repeat",
+    "needs": "video",
+    "category": "Media"
+  },
+  {
+    "key": "gallery",
+    "name": "Image Gallery",
+    "notes": "Browse the images already on the page.",
+    "icon": "Images",
+    "words": "photos",
+    "needs": "images",
+    "category": "Media"
+  },
+  {
+    "key": "media",
+    "name": "Media Information",
+    "notes": "Inspect duration, dimensions and playback status.",
+    "icon": "Film",
+    "words": "audio video",
+    "needs": "media",
+    "category": "Media"
+  }
+]

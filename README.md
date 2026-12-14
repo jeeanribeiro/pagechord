@@ -1,154 +1,92 @@
-# Bookmarklet Plus
+# PageChord
 
-**Give bookmarklets superpowers: organize, edit, sync, and run them anywhere — even on CSP-locked pages.**
+**Powerful actions for every page.** Run 42 built-in tools on the page in front of you, build visual actions and keep your own JavaScript shortcuts in one library. Free and open source for desktop Chrome 138 and later.
 
-[![CI](https://github.com/jeeanribeiro/bookmarklet-plus/actions/workflows/ci.yml/badge.svg)](https://github.com/jeeanribeiro/bookmarklet-plus/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Chrome MV3](https://img.shields.io/badge/Chrome-Manifest%20V3-4285F4?logo=googlechrome&logoColor=white)](https://developer.chrome.com/docs/extensions/develop/migrate)
+[Try the demo and browse all 42 actions](https://jeanribeiro.dev/pagechord/) · [Download the ZIP](https://github.com/jeeanribeiro/pagechord/releases/latest) · [Privacy](PRIVACY.md)
 
-![The Bookmarklet Plus command palette](docs/assets/hero.png)
+![PageChord command palette over a report](docs/assets/hero.png)
 
-Bookmarklets are the smallest, most personal automation tool a browser ever
-shipped — and Chrome left them behind. There is no editor, no search, and on any
-security-conscious site the Content-Security-Policy silently swallows the click:
-a bookmarklet is just a `javascript:` URL, and any page whose CSP omits
-`'unsafe-inline'` ignores it. GitHub, Google, your bank — nothing happens.
+## Try it in a minute
 
-Bookmarklet Plus is a Manifest V3 extension that fixes the whole workflow.
-Scripts are injected through the `userScripts` / `scripting` extension APIs
-instead of `javascript:` URLs, so they run on pages where classic bookmarklets
-have been dead for years.
+1. Download the Chrome ZIP from the [latest release](https://github.com/jeeanribeiro/pagechord/releases/latest). Extract it into a folder you can keep.
+2. Open `chrome://extensions`, enable **Developer mode** and choose **Load unpacked**. Select the folder containing `manifest.json`.
+3. Open a normal web page, press **Alt+B** or click the extension icon and search for an action. On a report, type **csv**, choose **Export Tables**, preview a table and copy it to a spreadsheet.
+4. Pin your favorite actions with the star. Select **Manage** to open your library, create actions or change the theme.
 
-## Features
+To update an unpacked copy, back up your actions first. Replace the files in the same folder, then click **Reload** on the extension card. Removing an installation can erase its local data.
 
-- **Command palette** — click the toolbar icon, fuzzy-search, hit <kbd>Enter</kbd>.
-  Pinned favorites on top, ranked by usage, fully keyboard-driven
-  (<kbd>↑</kbd><kbd>↓</kbd> navigate, <kbd>Enter</kbd> run, <kbd>Ctrl+Enter</kbd> edit, <kbd>Esc</kbd> close).
-- **Runs where bookmarklets can't** — the CSP-aware engine tries
-  `chrome.userScripts.execute()` (exempt from page CSP, Chrome 135+) and falls
-  back to `chrome.scripting.executeScript()`. When a strict CSP blocks the
-  fallback, you get an honest hint instead of silence.
-- **A real editor** — CodeMirror 6 with JavaScript highlighting, Prettier
-  format-on-save, per-script icon, tags, and notes — plus a **test-run button
-  that captures the page's console output** right under the editor.
-- **One-click import** — scan your bookmarks bar and import every `javascript:`
-  bookmark you already own. JSON export/import for backup and sharing.
-- **Sync built in** — scripts live in `chrome.storage.sync` and follow your
-  profile; oversized scripts overflow to local storage automatically.
-- **Power features** — bind scripts to keyboard slots (<kbd>Alt+Shift+1…4</kbd>),
-  run from the right-click menu, opt-in auto-run rules per host.
-- **Starter gallery** — ships with ten genuinely useful scripts (outline all
-  links, zap sticky elements, copy page as Markdown link, color picker, reading
-  time, table → CSV, Wayback Machine, …) so it earns its place in 30 seconds.
-- **Private by design** — no servers, no analytics, no remote code, zero
-  network requests. See [PRIVACY.md](PRIVACY.md).
+## What can I do?
 
-## The manager
+| Category     | Try this                                                                            |
+| ------------ | ----------------------------------------------------------------------------------- |
+| Productivity | Compare product prices from public metadata, extract links or export tables.        |
+| Design       | Sample colors, inspect dimensions and check text contrast on solid backgrounds.     |
+| Development  | Explore CSS, visualize a grid or inspect JSON and semantic elements.                |
+| Reading      | Focus on one paragraph, hide sticky elements or adjust typography.                  |
+| Text         | Turn selected text into a quote or translate it with Chrome's on-device translator. |
+| SEO          | Review heading levels, canonical URLs, image descriptions and structured data.      |
+| Media        | Change playback speed, loop videos and capture a frame when the page permits it.    |
 
-Every script gets a full-page editor with metadata, an execution-world switch,
-and a test-run console that shows exactly what happened on the target tab:
+![Choosing a table from the page](docs/assets/tables.png)
 
-![The manager: CodeMirror 6 editor with a captured test run](docs/assets/manager.png)
+## Make a reusable action
 
-## Install
+Open the palette on the target site and choose **Manage → Visual action**. Click **Pick an element** and select it on the page. Choose an operation and review the domain. **Test run** previews it on the connected tab. Use **Undo** for reversible changes. Save a name and icon you will recognize.
 
-The Chrome Web Store listing is not up yet — installing from source takes about
-a minute:
+![The visual action builder](docs/assets/builder.png)
 
-```sh
-git clone https://github.com/jeeanribeiro/bookmarklet-plus.git
-cd bookmarklet-plus
-pnpm install
-pnpm build
+For JavaScript, start with **New script** or make a JavaScript copy of a visual action. Enable **Allow User Scripts** in Chrome's PageChord details to run custom code. Built-in actions and visual recipes work without this switch. Only use code you trust. You can use `params` for the parameter field, log values to the test console and return a promise. For example, this script reports how many links match your input.
+
+```js
+const matches = [...document.links].filter((a) => a.href.includes(params));
+console.log(document.title);
+return matches.length;
 ```
 
-Then open `chrome://extensions`, enable **Developer mode**, click **Load
-unpacked**, and pick the `.output/chrome-mv3` folder. (Alternatively, grab
-`bookmarklet-plus-*-chrome.zip` from the
-[latest release](https://github.com/jeeanribeiro/bookmarklet-plus/releases) and
-load the unzipped folder the same way.)
+PageChord keeps drafts and up to 20 previous saved versions locally. Check the target tab before running a script. If you navigate to a new document, reconnect first. You can add a site rule in **Automations**. Automatic execution starts off and requires permission for the matching site.
 
-**Recommended:** on the `chrome://extensions` card for Bookmarklet Plus, turn on
-**Allow User Scripts** (Chrome 138+). That enables the CSP-proof execution path
-so scripts run even on strict-CSP pages. Without it everything still works
-through the scripting API, which locked-down pages can block.
+## Shortcuts
 
-## Usage
+| Default                  | Action                                                   |
+| ------------------------ | -------------------------------------------------------- |
+| Alt+B                    | Open the palette                                         |
+| Alt+Shift+B              | Open a floating palette on the page                      |
+| ↑, ↓, Enter              | Navigate results and run the selected action from search |
+| Ctrl+Enter or Cmd+Enter  | Open the selected action in the manager                  |
+| Esc                      | Return, clear the search or close                        |
+| Ctrl+S or Cmd+S          | Save the current edit                                    |
+| Alt+Shift+1, Alt+Shift+2 | Run the actions assigned to the first two slots          |
 
-1. Click the toolbar icon (pin it!) — the palette opens with the starter
-   gallery already loaded.
-2. Type a few letters, press <kbd>Enter</kbd> — the script runs on the current tab.
-3. Click **Manage** for the full editor: write new scripts, tag them, pin
-   favorites, bind keyboard slots, set up auto-run rules.
-4. Already have bookmarklets? **Import from bookmarks bar** pulls them all in
-   with one click.
+Chrome can reserve a shortcut or leave it unassigned. Review actual bindings and assign slots 3 and 4 at `chrome://extensions/shortcuts`.
 
-### Execution worlds
+## Moving from Bookmarklet Plus 1.0.1
 
-Each script picks where it runs:
+In-place updates under the same extension ID retain your scripts, favorites, slots, rules and settings. An upgrade stores a local snapshot of the existing library. In **Settings**, use **Export pre-upgrade backup** to download that snapshot.
 
-- **MAIN** (default) — sees the page's own JavaScript globals, exactly like a
-  classic bookmarklet.
-- **ISOLATED** — a private sandbox next to the page: same DOM, separate
-  globals, immune to the page's monkey-patching.
+If you install in another folder, profile or distribution channel, the extension ID and storage may change. Export JSON from the old installation on the device with the complete script bodies **before removing it**. Use **Import JSON** in PageChord and review each conflict. Version 1 and 2 files are supported. Imported rules are opt-in and initially disabled. Export JSON includes custom actions and rules. Browser shortcuts, local history, drafts, built-in pins and personal settings stay with your installation.
 
-## Architecture
+## Limits and data
 
-```mermaid
-flowchart LR
-    subgraph UI
-        P[Popup<br/>command palette] --- M[Manager<br/>CodeMirror 6 editor]
-    end
-    B[Background<br/>service worker]
-    P -- "run-script" --> B
-    M -- "run-code + capture" --> B
-    B --> E{exec engine}
-    E -- "1. userScripts.execute<br/>CSP-exempt" --> T[(target tab)]
-    E -- "2. scripting.executeScript<br/>indirect eval" --> T
-    B <--> S[(storage.sync<br/>+ local overflow)]
-```
+Chrome restricts internal pages, the Web Store and some embedded content. Actions inspect the top document. Protected or cross-origin video can prevent frame capture. Translation depends on supported languages, Chrome profile and local model availability. Opening an archive snapshot leaves the browser page for the Internet Archive. Other local tools can work offline on loaded pages. Reload to reset page edits. Changes made by arbitrary scripts cannot be undone automatically.
 
-The interesting parts, in depth — MV3 constraints, the CSP execution matrix,
-the permission philosophy, and the sync-overflow storage layout — are in
-[ARCHITECTURE.md](ARCHITECTURE.md).
-
-| Page CSP                          | `javascript:` URL | scripting + eval | userScripts.execute |
-| --------------------------------- | ----------------- | ---------------- | ------------------- |
-| none                              | ✓                 | ✓                | ✓                   |
-| `script-src 'self' 'unsafe-eval'` | ✗                 | ✓                | ✓                   |
-| `script-src 'self'` (strict)      | ✗                 | ✗ (hint shown)   | ✓                   |
-
-The Playwright e2e suite serves pages with exactly these CSP profiles and
-asserts every cell of that table against the packed extension.
+Small actions use Chrome sync storage. Large bodies and overflow records can stay local. A missing body on another device cannot run or overwrite its original. Back up from the device with the complete library. See [Privacy](PRIVACY.md).
 
 ## Development
 
+Use Node.js 24+ and pnpm 10.29.3.
+
 ```sh
-pnpm install
-pnpm dev        # live-reloading extension in a scratch Chrome profile (WXT)
-pnpm lint       # ESLint + Prettier
-pnpm check      # svelte-check, strict TypeScript
-pnpm test       # Vitest: storage layout, codec, fuzzy, rules, import, gallery
-pnpm e2e        # Playwright: the packed extension against a CSP matrix
-pnpm build      # production build in .output/chrome-mv3
-pnpm zip        # store-ready zip
+pnpm install --frozen-lockfile
+pnpm dev
+pnpm lint
+pnpm check
+pnpm test
+pnpm exec playwright install chromium
+pnpm e2e
+pnpm build
+pnpm zip
 ```
 
-Built with [WXT](https://wxt.dev), Svelte 5, Tailwind 4, and strict TypeScript.
-Screenshots in this README are captured from the real extension by
-`scripts/capture.mjs`.
+The unpacked production build is in `.output/chrome-mv3`. The e2e build has separate localhost permissions for fixtures. Use the production ZIP for distribution.
 
-## Roadmap
-
-- Chrome Web Store listing (assets are ready in `docs/store/`)
-- Firefox support (`scripting` is portable; `userScripts` differs per browser)
-- Script sharing via URL
-- Per-site palette suggestions (rank scripts by the host you're on)
-
-## Contributing
-
-Issues and PRs welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
-
-## License
-
-[MIT](LICENSE) © Jean Ribeiro
+[Architecture](ARCHITECTURE.md) · [Contributing](CONTRIBUTING.md) · [Release checklist](RELEASING.md) · [MIT license](LICENSE)

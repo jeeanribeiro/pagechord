@@ -1,44 +1,21 @@
-# Privacy Policy — Bookmarklet Plus
+# PageChord privacy policy
 
-_Last updated: 2026-07-19_
+Updated December 13, 2026. PageChord is a free, open-source extension by Jean Ribeiro. It has no user account, advertising, analytics or PageChord data server.
 
-Bookmarklet Plus is built on a simple rule: **your data never leaves your browser.**
+## How page information is used
 
-## What the extension stores
+When you open PageChord, the extension inspects the active page locally to suggest relevant actions. A chosen action may read the page title, URL, selected text, links, images, tables, visible content, styles, metadata or media. Processing happens in your browser. PageChord does not collect browsing history or sell data. The project website is separate from the extension.
 
-- Your bookmarklets (name, icon, tags, notes, source code) and settings are stored in
-  `chrome.storage.sync` and `chrome.storage.local`. Sync storage is replicated between your own
-  devices by Chrome's built-in profile sync — the extension itself has no server and never
-  transmits anything.
-- Run counters and timestamps are stored alongside each script, locally, so the palette can rank
-  your most-used scripts.
+## Storage and controls
 
-## What the extension does NOT do
+Chrome may sync your saved scripts, settings, favorites and rules between your devices according to your browser profile settings. Larger script bodies, drafts, version history, local usage counts, migration backups and product comparisons stay on this device. Recent runs inform action order. Comparisons can include product URLs and prices. Clear them in Compare Products. Delete custom actions from the manager. Uninstalling removes the local extension data for that installation. Export your saved actions first if you want to keep them.
 
-- **No analytics, no telemetry, no tracking.** There is no measurement code of any kind.
-- **No remote code.** The extension never downloads or executes code from the network. The only
-  scripts that run are the ones you wrote, imported from your own bookmarks, or seeded from the
-  built-in starter gallery that ships inside the extension package.
-- **No network requests.** The extension makes zero requests to any server.
-- **No selling or sharing of data.** There is nothing to sell or share.
+## Access and external services
 
-## Permissions, explained
+Temporary tab access powers actions you invoke. Automatic actions require site access that you grant for the rule. Bookmark access is requested when you scan your bookmarks. Only entries with JavaScript URLs are offered for import. Context menus let you launch actions from a page. Custom JavaScript requires Chrome’s user scripts setting. Only save or import code you trust. Your own scripts can access or transmit data independently of PageChord.
 
-| Permission             | Why it is needed                                                                                          |
-| ---------------------- | --------------------------------------------------------------------------------------------------------- |
-| `activeTab`            | Run a bookmarklet on the tab you invoked it on (toolbar click, shortcut, or context menu).                |
-| `scripting`            | Inject your script into that tab.                                                                         |
-| `storage`              | Store your scripts and settings.                                                                          |
-| `contextMenus`         | The "Run bookmarklet" right-click menu.                                                                   |
-| `userScripts`          | The CSP-proof execution path. Only active after you enable "Allow User Scripts" in `chrome://extensions`. |
-| `bookmarks` (optional) | Requested only when you click "Import from bookmarks bar", to scan for `javascript:` bookmarks.           |
-| Host access (optional) | Off by default. Requested per host when you create an auto-run rule, or globally if you opt in.           |
-
-## Your scripts are yours
-
-Everything can be exported to a plain JSON file at any time from the manager, and the extension
-works entirely offline.
+Wayback Machine sends the URL to the Internet Archive only if you choose to open it. Translation uses the on-device Chrome API and may require a language pack download. Clipboard actions write their result to your system clipboard. Exported files remain under your control. Nothing from your pages is sent to the PageChord site for analysis.
 
 ## Contact
 
-Questions? Open an issue at <https://github.com/jeeanribeiro/bookmarklet-plus/issues>.
+Report an issue at https://github.com/jeeanribeiro/pagechord/issues or email contact@jeanribeiro.dev. Never include sensitive page contents or private scripts in a public issue.

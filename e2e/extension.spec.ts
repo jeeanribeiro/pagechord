@@ -5,7 +5,7 @@ const SERVER = 'http://localhost:43170';
 
 async function openPopup(page: Page, extensionId: string) {
   await page.goto(`chrome-extension://${extensionId}/popup.html`);
-  await expect(page.getByTestId('palette-search')).toBeVisible();
+  await expect(page.locator('.domain')).toBeVisible();
 }
 
 async function runFromPalette(popup: Page, query: string) {
@@ -14,7 +14,9 @@ async function runFromPalette(popup: Page, query: string) {
   await popup.keyboard.press('Enter');
 }
 
-test('seeds the starter gallery on install', async ({ context, extensionId }) => {
+test('opens the packaged catalog on a clean install', async ({ context, extensionId }) => {
+  if (context.pages()[0]?.url() === 'about:blank')
+    await context.pages()[0]?.goto(SERVER + '/plain.html');
   const popup = await context.newPage();
   await openPopup(popup, extensionId);
 
@@ -29,6 +31,8 @@ test('seeds the starter gallery on install', async ({ context, extensionId }) =>
 });
 
 test('palette fuzzy search narrows and ranks results', async ({ context, extensionId }) => {
+  if (context.pages()[0]?.url() === 'about:blank')
+    await context.pages()[0]?.goto(SERVER + '/plain.html');
   const popup = await context.newPage();
   await openPopup(popup, extensionId);
 
@@ -37,13 +41,15 @@ test('palette fuzzy search narrows and ranks results', async ({ context, extensi
   await expect(items.first()).toHaveAttribute('data-name', 'Outline all links');
 });
 
-test('runs a bookmarklet on the current page from the palette', async ({
+test('runs the packaged outline action on the current page from the palette', async ({
   context,
   extensionId,
 }) => {
   const page = context.pages()[0] ?? (await context.newPage());
   await page.goto(`${SERVER}/plain.html`);
 
+  if (context.pages()[0]?.url() === 'about:blank')
+    await context.pages()[0]?.goto(SERVER + '/plain.html');
   const popup = await context.newPage();
   await openPopup(popup, extensionId);
   await runFromPalette(popup, 'outline');
@@ -70,6 +76,8 @@ test('runs where the page CSP blocks javascript: URLs', async ({ context, extens
   });
   expect(cspHeader).toContain("script-src 'self'");
 
+  if (context.pages()[0]?.url() === 'about:blank')
+    await context.pages()[0]?.goto(SERVER + '/plain.html');
   const popup = await context.newPage();
   await openPopup(popup, extensionId);
   await runFromPalette(popup, 'outline');
@@ -81,39 +89,19 @@ test('runs where the page CSP blocks javascript: URLs', async ({ context, extens
     .toBe(true);
 });
 
-test('strict-CSP pages either run (userScripts) or fail with a clear hint', async ({
-  context,
-  extensionId,
-}) => {
+test('bundled actions work on strict CSP pages', async ({ context, extensionId }) => {
   const page = context.pages()[0] ?? (await context.newPage());
   await page.goto(`${SERVER}/strict.html`);
 
+  if (context.pages()[0]?.url() === 'about:blank')
+    await context.pages()[0]?.goto(SERVER + '/plain.html');
   const popup = await context.newPage();
   await openPopup(popup, extensionId);
 
-  const userScriptsAvailable = await popup.evaluate(() => {
-    try {
-      return typeof (chrome as { userScripts?: unknown }).userScripts !== 'undefined';
-    } catch {
-      return false;
-    }
-  });
-
   await runFromPalette(popup, 'outline');
-
-  if (userScriptsAvailable) {
-    // The CSP-proof path must succeed even with eval blocked.
-    await expect
-      .poll(() => page.evaluate(() => document.documentElement.hasAttribute('data-bp-outline')), {
-        timeout: 10_000,
-      })
-      .toBe(true);
-  } else {
-    // Honest failure: the palette must explain the CSP block, not fail silently.
-    await expect(popup.getByTestId('palette-status')).toContainText(/CSP|User Scripts/i, {
-      timeout: 10_000,
-    });
-  }
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.hasAttribute('data-bp-outline')))
+    .toBe(true);
 });
 
 test('manager edits a script and persists the change', async ({ context, extensionId }) => {
@@ -122,11 +110,14 @@ test('manager edits a script and persists the change', async ({ context, extensi
 
   const manager = await context.newPage();
   await manager.goto(`chrome-extension://${extensionId}/manager.html`);
-  await manager.getByTestId('script-item').filter({ hasText: 'Reading time' }).click();
+  await manager.getByTestId('new-script').click();
 
   // CodeMirror is mounted with the script source.
   await expect(manager.locator('.cm-editor')).toBeVisible();
-  await expect(manager.locator('.cm-content')).toContainText('words');
+  await manager.locator('.cm-content').click();
+  await manager.keyboard.press('Control+a');
+  await manager.keyboard.type('console.log(42)');
+  await expect(manager.locator('.cm-content')).toHaveText('console.log(42)');
 
   await manager.getByTestId('field-name').fill('Reading time (edited)');
   await manager.getByTestId('save-script').click();
@@ -138,10 +129,7 @@ test('manager edits a script and persists the change', async ({ context, extensi
   ).toBeVisible();
 });
 
-test('manager test-run captures console output from the target tab', async ({
-  context,
-  extensionId,
-}) => {
+test('manager test-run returns output from the target tab', async ({ context, extensionId }) => {
   const page = context.pages()[0] ?? (await context.newPage());
   await page.goto(`${SERVER}/plain.html`);
 
@@ -151,7 +139,6 @@ test('manager test-run captures console output from the target tab', async ({
   await manager.getByTestId('test-run').click();
 
   const output = manager.getByTestId('run-output');
-  await expect(output).toContainText('ran via', { timeout: 10_000 });
-  await expect(output).toContainText('console.log');
+  await expect(output).toContainText('links', { timeout: 10_000 });
   await expect(output).toContainText('Outlined');
 });

@@ -1,44 +1,17 @@
-# Releasing
+# Releasing PageChord
 
-## Versioned GitHub release
+## Verify the extension
 
-1. Bump `version` in `package.json` (the manifest version is derived from it).
-2. Run the full suite locally: `pnpm lint && pnpm check && pnpm test && pnpm build && pnpm zip && pnpm e2e`.
-3. Commit, tag, push:
+1. Check the package version and the download target in `scripts/site.mjs`. Use Node 24 and the pinned version of pnpm.
+2. Run `pnpm install --frozen-lockfile`, `pnpm lint`, `pnpm check`, `pnpm test` and `pnpm exec playwright install chromium`.
+3. Run `pnpm build:e2e` followed by three independent `pnpm exec playwright test --retries=0` passes. Regenerate the screenshots with `node scripts/capture.mjs`. This uses fixture data and a temporary browser profile.
+4. Run `pnpm build` and `pnpm zip`. Inspect the production manifest inside `.output/pagechord-2.0.0-chrome.zip`. It should be at the root, with no required host permissions. Never distribute the e2e build.
+5. Check an unpacked copy on desktop Chrome. Test a restricted page, a page with two tables, a selection, keyboard navigation, script authorization and optional permissions. Check a real video and translation with an installed language pack. Verify the actual shortcuts at `chrome://extensions/shortcuts`.
 
-   ```sh
-   git tag -a vX.Y.Z -m "vX.Y.Z"
-   git push origin main vX.Y.Z
-   ```
+## Publish
 
-4. The `release.yml` workflow rebuilds the extension from the tag and attaches
-   the store-ready zip (`.output/bookmarklet-plus-X.Y.Z-chrome.zip`) to the
-   GitHub release. Write the release notes on the GitHub release itself.
-
-Every CI run on `main` also uploads the zip as a workflow artifact, so any
-green commit is installable.
-
-## Chrome Web Store (one-time setup, then per release)
-
-The store listing does not exist yet. To publish:
-
-1. Register a Chrome Web Store developer account (one-time $5 fee) at
-   <https://chrome.google.com/webstore/devconsole>.
-2. Create a new item and upload `.output/bookmarklet-plus-*-chrome.zip`.
-3. Listing assets are ready in `docs/store/`:
-   - `icon-512.png` — store icon
-   - `screenshot-*.png` — 1280×800 screenshots
-   - `promo-tile.png` — 440×280 small promo tile
-   - `listing.md` — description copy, category, and permission justifications
-   - Privacy policy: link to `PRIVACY.md` on GitHub (or host it anywhere public)
-4. For subsequent releases, uploads can be automated with
-   [`wxt submit`](https://wxt.dev/guide/essentials/publishing): create API
-   credentials once with `npx wxt submit init`, then
-   `npx wxt submit --chrome-zip .output/*-chrome.zip`.
-
-## Regenerating assets
-
-```sh
-node scripts/gen-icon.mjs        # extension icons from the source SVG
-node scripts/capture.mjs         # README + store screenshots (real UI via Playwright)
-```
+1. Merge the verified changes into main. Push the matching annotated version tag, for example `v2.0.0`. The Release workflow builds the ZIP on Linux and attaches it to GitHub Releases. Verify the asset filename and download.
+2. Generate the public pages with `node scripts/site.mjs ../site/static/pagechord` from the extension repository. Check the project link, sitemap and llms.txt in the portfolio repository. Build and publish the site. Check the home page, privacy policy, action guides and download.
+3. Open the [Chrome Web Store dashboard](https://chrome.google.com/webstore/devconsole). Update an existing listing if one exists to preserve its extension ID. Otherwise create the first listing. Upload the release ZIP. Use the [listing and reviewer notes](docs/store/listing.md) and promotional assets in that folder.
+4. Check permission justifications, disclosure answers and contact address against the final package. Select public distribution, verify automatic publishing after approval, then submit for review. Record the item ID and submission status.
+5. Once the listing is live, add its verified URL to the README and website. Keep GitHub installation instructions available for developers.

@@ -12,7 +12,7 @@ import { DEFAULT_SETTINGS } from './types';
  * - local `script:<id>` -> ScriptRecord (whole record when sync is full)
  * - sync `rules`        -> AutoRunRule[]
  * - sync `settings`     -> Settings
- * - sync `seeded`       -> true once the starter gallery has been installed
+ * - sync `seeded`       -> legacy v1 installation flag
  */
 
 export const SCRIPT_PREFIX = 'script:';
@@ -69,7 +69,7 @@ export async function listScripts(): Promise<Bookmarklet[]> {
   const [syncItems, localItems] = await Promise.all([readArea(sync()), readArea(local())]);
   const byId = new Map<string, Bookmarklet>();
 
-  const add = (record: ScriptRecord) => {
+  const add = (record: ScriptRecord, localOnly = false) => {
     let code = record.code ?? '';
     if (record.codeInLocal) {
       const overflow = localItems[`${CODE_PREFIX}${record.id}`];
@@ -77,7 +77,11 @@ export async function listScripts(): Promise<Bookmarklet[]> {
     }
     const existing = byId.get(record.id);
     if (!existing || record.updatedAt >= existing.updatedAt) {
-      byId.set(record.id, toBookmarklet(record, code));
+      byId.set(record.id, {
+        ...toBookmarklet(record, code),
+        deviceOnly: localOnly || !!record.codeInLocal,
+        missing: !!record.codeInLocal && typeof localItems[CODE_PREFIX + record.id] !== 'string',
+      });
     }
   };
 
@@ -85,7 +89,7 @@ export async function listScripts(): Promise<Bookmarklet[]> {
     if (key.startsWith(SCRIPT_PREFIX)) add(value as ScriptRecord);
   }
   for (const [key, value] of Object.entries(localItems)) {
-    if (key.startsWith(SCRIPT_PREFIX)) add(value as ScriptRecord);
+    if (key.startsWith(SCRIPT_PREFIX)) add(value as ScriptRecord, true);
   }
 
   return [...byId.values()].sort((a, b) => a.name.localeCompare(b.name));
@@ -105,7 +109,8 @@ export async function getScript(id: string): Promise<Bookmarklet | null> {
 export async function saveScript(script: Bookmarklet): Promise<void> {
   const key = `${SCRIPT_PREFIX}${script.id}`;
   const codeKey = `${CODE_PREFIX}${script.id}`;
-  const inline: ScriptRecord = { ...script };
+  if (script.missing) throw Error('Source unavailable on this device.');
+  const { missing: _missing, deviceOnly: _deviceOnly, ...inline } = script;
 
   if (syncItemSize(key, inline) <= SYNC_ITEM_BUDGET) {
     try {
@@ -119,8 +124,8 @@ export async function saveScript(script: Bookmarklet): Promise<void> {
     const { code, ...meta } = inline;
     const pointer: ScriptRecord = { ...meta, codeInLocal: true };
     try {
-      await sync().set({ [key]: pointer });
       await local().set({ [codeKey]: code ?? '' });
+      await sync().set({ [key]: pointer });
       await local().remove([key]);
       return;
     } catch {

@@ -2,9 +2,8 @@ import type { Bookmarklet } from './types';
 import { createBookmarklet } from './types';
 
 /**
- * Starter gallery: a curated set of genuinely useful bookmarklets seeded on
- * first install so the extension is valuable in the first thirty seconds.
- * Everything runs locally; none of these scripts load remote code.
+ * Legacy Bookmarklet Plus 1.x examples kept as compatibility fixtures.
+ * The production catalog lives in catalog.json.
  */
 
 export interface GalleryEntry {

@@ -1,0 +1,42 @@
+Paste the result into a note to get a clickable Markdown link.|Select a passage first to append it as a quotation.
+Paste the cleaned address into a message.|Only known tracking keys are removed. Check the destination before sharing a private link.
+Paste the title, address and description into a research note.|Descriptions depend on the metadata supplied by the site.
+Choose a table and check the first five rows. Save CSV or JSON, or copy cells to Sheets.|Tables rendered as pictures or virtual grids may not be available. Spreadsheet exports protect against formula prefixes.
+Copy the unique web addresses to a document.|Relative links become full URLs. Email and telephone links are excluded.
+Open the action on another product to compare both entries. Clear the list when done.|Prices depend on structured data and keep the displayed currency. Up to 20 products are kept locally.
+Click a pixel, then paste the hex value into your design tool.|The system eyedropper needs browser support and a user gesture. Escape cancels.
+Check which foreground and background colors recur most often.|A sample of up to 2,500 page elements is inspected. Image pixels are excluded.
+Review the font stacks and weights used for headings and body text.|Results show CSS declarations, which can include fallback fonts.
+Choose Test run in the manager, then click the element to measure.|The bounding box uses CSS pixels and includes transforms.
+Find an image to check its intrinsic dimensions and alt description.|Lazy images can report zero dimensions until they load.
+Review each ratio beside its text sample and inspect flagged combinations.|This preliminary check covers solid RGB backgrounds. Check complex layouts manually.
+Select a JSON object before running the viewer to inspect its indentation.|Without a selection the first preformatted block or document text is used.
+Click text and try a new heading. Stop editing when finished.|Changes affect this tab only. Reload the page to restore the original text.
+Scan for dashed outlines around links, then press Undo.|Use this to see the clickable area of a card or navigation menu.
+Choose Test run, then click the section whose styles you need.|The result shows selected computed properties, not an entire stylesheet.
+Compare gutters and alignments with the column guides.|Undo removes the guides without reloading the page.
+Review the landmarks and labels used in page navigation.|This is a quick structural overview. Test with a screen reader for a complete review.
+Read the plain text and use Close reader to return.|The action prefers an article or main section and leaves the page in place.
+Use Undo to bring back sticky navigation and fixed elements.|Some fixed controls may be essential. Restore the page before filling in forms.
+Use the estimate to plan a reading session.|The estimate uses 220 words per minute. Code and tables may take longer.
+Choose a font size, apply it and compare line spacing.|This changes paragraphs, quotations and list items. Undo restores previous styles.
+Choose Test run and click the paragraph to keep in focus.|Other paragraphs fade until you undo the effect.
+Review the URL and open the archive to see past versions.|This sends the current URL to the Internet Archive. Use it only on public pages.
+Choose source and destination language codes, then translate the selection.|Chrome may need to download an on-device language pack. Availability varies by device and language pair.
+Check the totals before submitting a short bio or article.|Words are separated by whitespace. Character counts use Unicode code points.
+Choose upper, lower or title case. Paste the result into your editor.|The selected text stays unchanged on the original page.
+Paste the plain text into a document without carrying over fonts or colors.|Only the selected text is copied.
+Paste the excerpt and source into your notes.|Review the attribution and sharing rights before publishing a quotation.
+Enter the exact phrase and replacement, then inspect the changes.|Matches are case-sensitive within individual text nodes. Undo restores changed text.
+Review the description, author and other metadata.|The output reflects the current document after client-side updates.
+Check the title, image URL and description used in social previews.|Social networks may cache older metadata.
+Read the headings in order and check any skipped levels.|Visual font size alone does not determine heading rank.
+Inspect product, article or organization data embedded in the document.|Only JSON-LD blocks are included. Parsing does not certify search eligibility.
+Review each missing description and decide which images need a text equivalent.|An empty alt attribute can be correct for a decorative image.
+Compare the preferred URL with the address in the browser.|A missing canonical link is not always an error.
+Choose a rate and play the clip to check the new speed.|The action applies to HTML audio and video players. Undo restores previous rates.
+Play a video and run the action to open a floating player.|Chrome or the player may block picture-in-picture. Start playback first.
+Pause an accessible video and choose Download PNG.|Cross-origin media and protected players may prevent frame capture.
+Play the video through its end and check that it repeats.|Undo restores the original loop settings.
+Browse loaded images and choose Close gallery when finished.|Only loaded images from the current page are shown. Large images are scaled down.
+Inspect duration and playback details for the media on the page.|Live streams may have no fixed duration.

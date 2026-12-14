@@ -1,220 +1,156 @@
-import { executeOnTab } from '../lib/exec';
-import { galleryScripts } from '../lib/gallery';
-import type { BgRequest, BgResponse } from '../lib/messages';
-import { findMatchingRules, hostFromUrl } from '../lib/rules';
 import {
-  getRules,
-  getScript,
-  getSettings,
-  isSeeded,
-  listScripts,
-  markSeeded,
-  newId,
-  saveScript,
-} from '../lib/storage';
-import type { Bookmarklet, RunOutcome } from '../lib/types';
+  errorText,
+  library,
+  migrate,
+  slug,
+  target,
+  type Parameter,
+  type Result,
+  type Target,
+} from '../lib/actions';
+import { pageAction } from '../lib/page';
+import { executeOnTab } from '../lib/exec';
+import { getRules, getSettings } from '../lib/storage';
+import { findMatchingRules, hostFromUrl, hasSiteAccess } from '../lib/rules';
+import type { Bookmarklet } from '../lib/types';
 
-const MENU_ROOT = 'bp-root';
-
-export default defineBackground(() => {
-  chrome.runtime.onInstalled.addListener((details) => {
-    void (async () => {
-      if (details.reason === 'install') {
-        await seedGallery();
-      }
-      await rebuildContextMenu();
-    })();
-  });
-
-  chrome.runtime.onStartup.addListener(() => {
-    void rebuildContextMenu();
-  });
-
-  chrome.runtime.onMessage.addListener(
-    (message: BgRequest, sender, sendResponse: (response: BgResponse) => void) => {
-      void handleMessage(message, sender.tab?.id).then(
-        (data) => sendResponse({ ok: true, data }),
-        (error: unknown) =>
-          sendResponse({
-            ok: false,
-            error: error instanceof Error ? error.message : String(error),
-          }),
-      );
-      return true;
+async function execute(t: Target, s: Bookmarklet, param: Parameter = {}, test = false) {
+  const tab = await chrome.tabs.get(t.id);
+  if (!t.doc || tab.url !== t.ctx.url) throw Error('The target changed. Choose the page again.');
+  if (s.missing) throw Error('Code is only available on the original device.');
+  let result: Result;
+  if (s.kind === 'builtin' || s.recipe) {
+    const [r] = await chrome.scripting.executeScript({
+      target: { tabId: t.id, documentIds: [t.doc] },
+      func: pageAction,
+      args: [slug(s) || s.id, { ...param, recipe: s.recipe ?? param.recipe }],
+    });
+    if (!r?.result || r.result.error)
+      throw Error(r?.result?.error || 'Page changed. Choose it again.');
+    result = r.result;
+  } else result = await executeOnTab(t, s.code, s.world, param.value);
+  if (!test) {
+    const k = 'usage:' + s.id;
+    const old = (await chrome.storage.local.get(k))[k] as { count: number } | undefined;
+    await chrome.storage.local.set({
+      [k]: { count: (old?.count || s.runCount) + 1, at: Date.now() },
+    });
+  }
+  return result;
+}
+async function show(t: Target, action?: string, result?: Result) {
+  const token = crypto.randomUUID();
+  await chrome.storage.session.set({ ['overlay:' + token]: { t, action, result } });
+  await chrome.scripting.executeScript({
+    target: { tabId: t.id, documentIds: [t.doc] },
+    func: (url: string) => {
+      document.querySelector('[data-pagechord="panel"]')?.remove();
+      const host = document.createElement('div');
+      host.dataset.pagechord = 'panel';
+      host.style.cssText =
+        'all:initial!important;position:fixed!important;inset:0!important;z-index:2147483647!important;background:#08051d42!important;display:block!important;';
+      const shadow = host.attachShadow({ mode: 'closed' });
+      const frame = document.createElement('iframe');
+      frame.style.cssText =
+        'position:absolute;top:8%;left:50%;transform:translateX(-50%);border:none;width:min(420px,98vw);height:min(580px,90vh);border-radius:18px;box-shadow:0 25px 100px #0e092a55;';
+      frame.src = url;
+      frame.title = 'PageChord';
+      host.onclick = (e) => {
+        if (e.composedPath()[0] === host) host.remove();
+      };
+      shadow.append(frame);
+      document.documentElement.append(host);
     },
+    args: [chrome.runtime.getURL('popup.html') + '#' + token],
+  });
+}
+async function shortcut(tabId: number, match: (s: Bookmarklet) => boolean) {
+  const t = await target(tabId);
+  const s = (await library()).find(match);
+  await show(t, s?.id);
+}
+async function menus() {
+  await chrome.contextMenus.removeAll();
+  const pinned = (await library()).filter((s) => s.pinned).slice(0, 12);
+  chrome.contextMenus.create({
+    id: 'open',
+    title: 'Open PageChord',
+    contexts: ['page', 'selection', 'link', 'image', 'video'],
+  });
+  pinned.forEach((s) =>
+    chrome.contextMenus.create({
+      id: 'pin:' + s.id,
+      title: s.name,
+      contexts: ['page', 'selection'],
+    }),
   );
-
-  chrome.commands.onCommand.addListener((command, tab) => {
-    const match = /^run-slot-(\d)$/.exec(command);
-    if (!match) return;
-    const slot = Number(match[1]);
-    void runSlot(slot, tab?.id);
+}
+async function auto(tabId: number, url: string) {
+  const host = hostFromUrl(url);
+  if (!host || !(await getSettings()).autoRun) return;
+  const rules = findMatchingRules(await getRules(), host);
+  if (!rules.length) return;
+  if (!(await hasSiteAccess(host))) return;
+  const t = await target(tabId);
+  if (t.ctx.url !== url) return;
+  const scripts = await library();
+  for (const rule of rules) {
+    const s = scripts.find((item) => item.id === rule.scriptId);
+    if (s) await execute(t, s, {}).catch(() => {});
+  }
+}
+export default defineBackground(() => {
+  chrome.runtime.onInstalled.addListener(() => {
+    void migrate().then(menus);
   });
-
-  chrome.contextMenus.onClicked.addListener((info, tab) => {
-    const id = String(info.menuItemId);
-    if (!id.startsWith('bp-run:') || tab?.id === undefined) return;
-    void runScriptById(id.slice('bp-run:'.length), tab.id, false);
-  });
-
+  chrome.runtime.onStartup.addListener(() => void menus());
+  let timer: ReturnType<typeof setTimeout>;
   chrome.storage.onChanged.addListener((changes) => {
-    if (Object.keys(changes).some((key) => key.startsWith('script:'))) {
-      scheduleMenuRebuild();
+    if (Object.keys(changes).some((k) => k === 'favorites' || k.startsWith('script:'))) {
+      clearTimeout(timer);
+      timer = setTimeout(() => void menus(), 300);
     }
   });
-
-  chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
-    if (changeInfo.status !== 'complete') return;
-    void autoRun(tabId, tab.url ?? '');
+  chrome.runtime.onMessage.addListener((m, sender, respond) => {
+    if (sender.id !== chrome.runtime.id || !sender.url?.startsWith(chrome.runtime.getURL('')))
+      return;
+    const handle = async () => {
+      if (m.type === 'overlay') {
+        const key = 'overlay:' + m.token;
+        const info = (await chrome.storage.session.get(key))[key] as { t: Target } | undefined;
+        if (!info || info.t.id !== sender.tab?.id) throw Error('No active overlay.');
+        await chrome.storage.session.remove(key);
+        return info;
+      }
+      if (m.type === 'close' && sender.tab?.id)
+        return chrome.scripting.executeScript({
+          target: { tabId: sender.tab.id },
+          func: () => document.querySelector('[data-pagechord="panel"]')?.remove(),
+        });
+      if (m.type === 'action') {
+        const task = execute(m.target, m.action, m.param, m.test);
+        return Promise.race([
+          task,
+          new Promise((_, reject) =>
+            setTimeout(() => reject(Error('Timed out. The action may still be running.')), 50000),
+          ),
+        ]);
+      }
+    };
+    void handle().then(
+      (data) => respond({ ok: true, data }),
+      (e) => respond({ ok: false, error: errorText(e) }),
+    );
+    return true;
+  });
+  chrome.contextMenus.onClicked.addListener((i, tab) => {
+    if (tab?.id) void shortcut(tab.id, (s) => 'pin:' + s.id === i.menuItemId).catch(() => {});
+  });
+  chrome.commands.onCommand.addListener((cmd, tab) => {
+    if (tab?.id && cmd !== '_execute_action')
+      void shortcut(tab.id, (s) => !!s.slot && cmd === 'run-slot-' + s.slot).catch(() => {});
+  });
+  chrome.tabs.onUpdated.addListener((id, change, tab) => {
+    if (change.status === 'complete' && tab.url) void auto(id, tab.url).catch(() => {});
   });
 });
-
-async function handleMessage(
-  message: BgRequest,
-  senderTabId: number | undefined,
-): Promise<RunOutcome> {
-  switch (message.type) {
-    case 'run-script': {
-      const tab = await resolveTargetTab(message.tabId, senderTabId);
-      if (tab.id === undefined) throw new Error('Target tab has no id.');
-      return runScriptById(message.scriptId, tab.id, message.capture === true);
-    }
-    case 'run-code': {
-      const tab = await resolveTargetTab(message.tabId, senderTabId);
-      if (tab.id === undefined) throw new Error('Target tab has no id.');
-      return executeOnTab(tab.id, message.code, message.world, message.capture === true);
-    }
-  }
-}
-
-async function runScriptById(
-  scriptId: string,
-  tabId: number,
-  capture: boolean,
-): Promise<RunOutcome> {
-  const script = await getScript(scriptId);
-  if (!script) throw new Error(`Script ${scriptId} not found.`);
-  const outcome = await executeOnTab(tabId, script.code, script.world, capture);
-  if (outcome.ok) {
-    await saveScript({
-      ...script,
-      runCount: script.runCount + 1,
-      lastRunAt: Date.now(),
-    });
-  }
-  return outcome;
-}
-
-async function runSlot(slot: number, tabId: number | undefined): Promise<void> {
-  const scripts = await listScripts();
-  const script = scripts.find((s) => s.slot === slot);
-  if (!script) return;
-  const tab = tabId !== undefined ? await chrome.tabs.get(tabId) : await resolveTargetTab();
-  if (tab.id === undefined) return;
-  await runScriptById(script.id, tab.id, false);
-}
-
-/**
- * Picks the tab a palette-run should target. Normally that is the active tab;
- * when the palette itself is open as a tab (pinned, or during tests) the
- * sender's own tab is excluded and the most recently used web tab is used
- * instead. The sender tab id is only set when the message comes from an
- * extension page loaded as a tab — a real action popup has no tab.
- */
-async function resolveTargetTab(
-  preferredTabId?: number,
-  senderTabId?: number,
-): Promise<chrome.tabs.Tab> {
-  if (preferredTabId !== undefined) {
-    return chrome.tabs.get(preferredTabId);
-  }
-  const [active] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
-  if (active && active.id !== senderTabId && isRunnableTab(active)) return active;
-
-  const tabs = await chrome.tabs.query({});
-  const candidates = tabs
-    .filter((tab) => tab.id !== senderTabId && isRunnableTab(tab))
-    .sort((a, b) => (b.lastAccessed ?? 0) - (a.lastAccessed ?? 0));
-  const best = candidates[0];
-  if (!best) throw new Error('No web page tab found to run on.');
-  return best;
-}
-
-function isRunnableTab(tab: chrome.tabs.Tab): boolean {
-  if (tab.id === undefined) return false;
-  const url = tab.url ?? tab.pendingUrl;
-  // Without the "tabs" permission most URLs are hidden from us; those tabs
-  // are regular web pages, which is exactly what we want to target.
-  if (url === undefined) return true;
-  return /^(https?|file):/.test(url);
-}
-
-async function seedGallery(): Promise<void> {
-  if (await isSeeded()) return;
-  const existing = await listScripts();
-  if (existing.length === 0) {
-    for (const script of galleryScripts(() => newId())) {
-      await saveScript(script);
-    }
-  }
-  await markSeeded();
-}
-
-let menuRebuildTimer: ReturnType<typeof setTimeout> | undefined;
-
-function scheduleMenuRebuild(): void {
-  clearTimeout(menuRebuildTimer);
-  menuRebuildTimer = setTimeout(() => void rebuildContextMenu(), 250);
-}
-
-async function rebuildContextMenu(): Promise<void> {
-  await chrome.contextMenus.removeAll();
-  const scripts = await listScripts();
-  if (scripts.length === 0) return;
-  chrome.contextMenus.create({
-    id: MENU_ROOT,
-    title: 'Run bookmarklet',
-    contexts: ['page', 'selection'],
-  });
-  const pinned = scripts.filter((s) => s.pinned);
-  const shown: Bookmarklet[] = (pinned.length > 0 ? pinned : scripts).slice(0, 12);
-  for (const script of shown) {
-    chrome.contextMenus.create({
-      id: `bp-run:${script.id}`,
-      parentId: MENU_ROOT,
-      title: `${script.icon} ${script.name}`,
-      contexts: ['page', 'selection'],
-    });
-  }
-}
-
-async function autoRun(tabId: number, url: string): Promise<void> {
-  const host = hostFromUrl(url);
-  if (!host) return;
-  const settings = await getSettings();
-  if (!settings.autoRun) return;
-  const rules = findMatchingRules(await getRules(), host);
-  if (rules.length === 0) return;
-
-  const originPattern = originPatternForUrl(url);
-  if (!originPattern) return;
-  const granted = await chrome.permissions.contains({ origins: [originPattern] });
-  if (!granted) return;
-
-  for (const rule of rules) {
-    const script = await getScript(rule.scriptId);
-    if (!script) continue;
-    await executeOnTab(tabId, script.code, script.world, false);
-  }
-}
-
-/** Match pattern covering the URL's scheme+host (ports are not part of match patterns). */
-function originPatternForUrl(url: string): string | null {
-  try {
-    const u = new URL(url);
-    if (u.protocol !== 'http:' && u.protocol !== 'https:') return null;
-    return `${u.protocol}//${u.hostname}/*`;
-  } catch {
-    return null;
-  }
-}

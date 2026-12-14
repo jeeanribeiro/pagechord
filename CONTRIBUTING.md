@@ -1,41 +1,14 @@
-# Contributing
+# Contributing to PageChord
 
-Thanks for taking an interest in Bookmarklet Plus!
+Use Node 24 or later and the pnpm version in package.json. Install with `pnpm install --frozen-lockfile` and run `pnpm dev` for a development browser profile.
 
-## Getting set up
+Before opening a pull request, run `pnpm lint`, `pnpm check`, `pnpm test`, `pnpm build`, `pnpm zip` and `pnpm e2e`. Install the browser for the last step with `pnpm exec playwright install chromium`. Include screenshots for changes to the palette or manager.
 
-```sh
-pnpm install
-pnpm dev          # launches Chrome with the extension in dev mode (WXT)
-```
+## Adding an action
 
-## Before you open a PR
+1. Choose a stable key and add English metadata, keywords and context requirements to `lib/catalog.json`.
+2. Implement packaged behavior in `lib/page.ts`. Keep dependencies inside the injected function. Return a useful result, explain unsupported contexts and capture previous state for reversible changes.
+3. Add a guide example in the corresponding position in `web/examples.txt`. Update the site generator and counts when the catalog changes.
+4. Test the action with controlled fixtures, including unavailable states. Check both themes, keyboard navigation and narrow windows.
 
-Run the full local check suite — CI runs exactly the same commands:
-
-```sh
-pnpm lint         # ESLint + Prettier
-pnpm check        # svelte-check (strict TypeScript)
-pnpm test         # Vitest unit tests
-pnpm build        # production build
-pnpm e2e          # Playwright extension e2e (needs Chromium: npx playwright install chromium)
-```
-
-## Guidelines
-
-- Keep the default permission footprint minimal. Anything that needs more than
-  `activeTab + scripting + storage` must be an optional permission requested at the moment the
-  user opts in.
-- No remote code, no analytics, no network requests. This is a hard rule (see PRIVACY.md).
-- New pure logic (parsing, matching, storage layout) belongs in `lib/` with unit tests.
-- Commit messages follow [Conventional Commits](https://www.conventionalcommits.org)
-  (`feat:`, `fix:`, `docs:`, …).
-
-## Adding a starter-gallery script
-
-Gallery entries live in `lib/gallery.ts`. A good entry is:
-
-- genuinely useful to a broad audience,
-- self-contained (no remote code, no libraries),
-- idempotent or toggleable where possible,
-- covered by the existing gallery tests (`pnpm test`).
+Keep site access optional and scoped. Do not introduce analytics, remotely fetched code or a dependency on a backend. See [Architecture](ARCHITECTURE.md) and [Privacy](PRIVACY.md). Never include real browsing data or private scripts in public reports.

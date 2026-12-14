@@ -1,0 +1,480 @@
+.shell {
+  display: grid;
+  grid-template-columns: 204px minmax(0, 1fr);
+  height: 100dvh;
+  overflow: hidden;
+}
+.shell:has(.shelf) {
+  grid-template-columns: 204px 276px minmax(0, 1fr);
+}
+.sidebar,
+.shelf,
+.workspace,
+.properties,
+.central {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.sidebar,
+.shelf {
+  border-right: 1px solid var(--line);
+}
+.sidebar {
+  padding: 18px 13px 12px;
+  gap: 8px;
+  background: var(--soft);
+  overflow: auto;
+}
+.sidebrand {
+  padding: 0 4px 16px;
+}
+.sidebrand .brand {
+  font-size: 18px;
+}
+.sidebar nav,
+.lower {
+  display: grid;
+  gap: 4px;
+  border-top: 1px solid var(--line);
+  padding: 17px 0 0;
+  margin-top: 14px;
+}
+.sidebar nav button,
+.lower button {
+  justify-content: flex-start;
+  gap: 10px;
+  font-size: 13px;
+  background: none;
+  border: 0;
+  color: var(--muted);
+  padding: 10px;
+}
+.sidebar nav button:hover,
+.lower button:hover {
+  background: var(--bg);
+  color: var(--ink);
+}
+.sidebar .lower {
+  margin-top: auto;
+  padding-top: 10px;
+}
+.lower .local {
+  padding: 14px 10px 4px;
+  color: var(--good);
+}
+.shelfhead {
+  padding: 21px 14px 11px;
+  display: grid;
+  gap: 12px;
+}
+.shelf .action {
+  width: 100%;
+  padding: 9px;
+  font-size: 13px;
+}
+.shelf .action:hover,
+.intro .action:hover {
+  background: var(--soft);
+}
+.shelf .action > svg {
+  color: var(--purple);
+}
+.active,
+.sidebar nav .active,
+.shelf .action.active {
+  background: var(--tint);
+  color: var(--purple);
+}
+.active .tile {
+  background: var(--bg);
+  color: var(--purple);
+}
+.workspace {
+  overflow: auto;
+}
+.intro {
+  width: min(530px, 100%);
+  margin: auto;
+  text-align: center;
+  padding: 40px 30px;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 16px;
+}
+.intro .buttons {
+  justify-content: center;
+}
+.intro h1 {
+  font-size: 32px;
+}
+.intro p {
+  max-width: 350px;
+  line-height: 1.8;
+}
+.intro .panel {
+  width: 100%;
+  text-align: left;
+  gap: 6px;
+  margin-top: 20px;
+}
+.bigico {
+  display: grid;
+  place-items: center;
+  width: 62px;
+  height: 62px;
+  border-radius: 19px;
+  background: var(--tint);
+  color: var(--purple);
+}
+.pad {
+  width: min(700px, 100%);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 19px;
+  padding: clamp(18px, 3.3vw, 50px);
+  overflow: auto;
+}
+.wide {
+  width: min(1140px, 100%);
+}
+.pad h1 + p {
+  margin-top: -14px;
+}
+.panel,
+.dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  padding: 18px;
+  border-radius: 15px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+.panel.check {
+  flex-direction: row;
+}
+.panel h3 + p {
+  margin-top: -8px;
+}
+.toolbar,
+.targetbar {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+.toolbar input.grow {
+  font-size: 16px;
+  font-weight: 600;
+  border-color: transparent;
+  padding-left: 6px;
+  flex-basis: 130px;
+}
+.toolbar input.grow:hover {
+  border-color: var(--line);
+}
+.targetbar {
+  background: var(--soft);
+  font-size: 12px;
+  color: var(--muted);
+  padding: 8px 16px;
+}
+.targetbar select {
+  font-size: 12px;
+  padding: 7px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  max-width: 520px;
+  flex-basis: 110px;
+}
+.targetbar select option {
+  background: var(--bg);
+}
+.targetbar button:last-child {
+  margin-left: auto;
+  color: var(--purple);
+  padding: 7px 11px;
+}
+.editarea {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+.central {
+  flex: 1;
+}
+.properties {
+  width: 238px;
+  gap: 14px;
+  padding: 18px;
+  border-left: 1px solid var(--line);
+  overflow: auto;
+  background: var(--soft);
+}
+.properties > * {
+  flex-shrink: 0;
+}
+.added {
+  color: var(--good);
+}
+.editor {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.cm-editor {
+  height: 100%;
+  font-size: 13px;
+}
+.cm-editor .cm-scroller {
+  font-family: var(--mono);
+  line-height: 1.75;
+}
+.cm-editor .cm-content {
+  padding: 17px 0;
+}
+.cm-editor .cm-gutters {
+  padding-left: 6px;
+  background: var(--soft);
+  border-color: var(--line);
+  color: var(--muted);
+}
+.cm-editor.cm-focused {
+  outline: 0;
+}
+.cm-editor .cm-activeLine {
+  background: #9c83ef12;
+}
+.cm-editor .cm-activeLineGutter {
+  background: var(--tint);
+  color: var(--purple);
+}
+.hint {
+  padding: 5px 15px;
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+  font-size: 12px;
+}
+.hint button {
+  color: var(--purple);
+  padding: 4px 2px;
+}
+.console {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  resize: vertical;
+  overflow: auto;
+  border-top: 1px solid var(--line);
+  min-height: 100px;
+  max-height: 65%;
+  height: 155px;
+  padding: 9px 16px;
+  background: var(--soft);
+  font-size: 13px;
+}
+.console pre {
+  padding: 0;
+  flex-shrink: 0;
+}
+.discover {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(225px, 100%), 1fr));
+  gap: 14px;
+}
+.discover button {
+  flex-direction: column;
+  align-items: start;
+  justify-content: start;
+  text-align: left;
+  padding: 18px;
+  border-radius: 14px;
+  gap: 8px;
+}
+.discover .tile {
+  color: var(--purple);
+  background: var(--tint);
+  margin-bottom: 6px;
+}
+.discover button:hover {
+  border-color: var(--purple);
+}
+.shade {
+  position: fixed;
+  inset: 0;
+  background: #10083966;
+  display: grid;
+  place-items: center;
+  z-index: 5;
+}
+.dialog {
+  max-height: 85vh;
+  width: min(94vw, 560px);
+  overflow: auto;
+}
+.dialog .half {
+  width: 145px;
+}
+.dialog details {
+  overflow-wrap: anywhere;
+}
+.toast {
+  position: fixed;
+  bottom: 19px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--elev);
+  color: var(--good);
+  padding: 12px 16px;
+  font-weight: 550;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  max-width: 90vw;
+  box-shadow: 0 7px 30px #18152d20;
+  z-index: 10;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 1150px) {
+  .shell:has(.shelf) {
+    grid-template-columns: 176px 215px minmax(0, 1fr);
+  }
+  .properties {
+    width: 200px;
+    padding: 12px;
+  }
+  .shelfhead {
+    padding: 19px 10px 8px;
+  }
+}
+@media (max-width: 980px) {
+  .shell,
+  .shell:has(.shelf) {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto minmax(0, 1fr);
+  }
+  .sidebar {
+    flex-direction: row;
+    flex-wrap: wrap;
+    padding: 9px;
+    align-items: center;
+    border-bottom: 1px solid var(--line);
+  }
+  .sidebar nav,
+  .sidebar .lower {
+    display: flex;
+    flex-wrap: wrap;
+    border: 0;
+    margin: 0;
+    padding: 0;
+  }
+  .sidebar .lower button {
+    font-size: 12px;
+    padding: 5px;
+  }
+  .sidebar .local {
+    display: none;
+  }
+  .sidebrand {
+    padding: 0;
+  }
+  .shelf {
+    display: grid;
+    grid-template-rows: auto auto;
+    border-bottom: 1px solid var(--line);
+  }
+  .shelfhead {
+    display: flex;
+    align-items: center;
+    padding: 7px 12px;
+  }
+  .shelfhead .search {
+    flex: 1;
+  }
+  .shelfhead select {
+    width: 150px;
+  }
+  .shelf .scroll {
+    display: flex;
+    padding: 2px 6px 6px;
+    gap: 4px;
+  }
+  .shelf .action {
+    min-width: 165px;
+    flex: 0 0 165px;
+    padding: 5px 8px;
+  }
+  .shell:not(:has(.shelf)) .workspace {
+    grid-row: 2/-1;
+  }
+}
+@media (max-width: 660px) {
+  .shell,
+  .shell:has(.shelf) {
+    height: auto;
+    overflow: visible;
+    display: block;
+  }
+  .shelfhead > .flex {
+    display: none;
+  }
+  .editarea {
+    flex-direction: column;
+  }
+  .properties {
+    width: auto;
+    border-top: 1px solid var(--line);
+  }
+  .editor {
+    min-height: 330px;
+    max-height: 70vh;
+  }
+  .workspace {
+    overflow: visible;
+  }
+  .targetbar span {
+    display: none;
+  }
+  .toolbar {
+    padding: 10px;
+  }
+  .sidebrand {
+    width: 100%;
+  }
+  .sidebar {
+    gap: 4px;
+  }
+  .sidebar nav button {
+    padding: 7px;
+    font-size: 12px;
+  }
+  .intro {
+    padding: 30px 14px;
+  }
+  .intro h1 {
+    font-size: 25px;
+  }
+  .shelfhead select {
+    width: 110px;
+  }
+  .sidebar nav {
+    width: 100%;
+  }
+}
+
+.editor.dark .cm-editor {
+  background: #15151c;
+  color: #cfd3e0;
+}
+.editor.dark .cm-editor .cm-activeLine {
+  background: #1c1c27;
+}
+.editor.dark .cm-editor .cm-line {
+  caret-color: #fff;
+}

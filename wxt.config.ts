@@ -9,10 +9,14 @@ export default defineConfig({
     // can exercise background-tab injection without native permission
     // prompts. The production build ships with activeTab only.
     ...(mode === 'e2e' ? { host_permissions: ['http://localhost/*', 'http://127.0.0.1/*'] } : {}),
-    name: 'Bookmarklet Plus',
-    short_name: 'Bookmarklet+',
+    minimum_chrome_version: '138',
+    web_accessible_resources: [
+      { resources: ['popup.html'], matches: ['http://*/*', 'https://*/*'] },
+    ],
+    name: 'PageChord',
+    short_name: 'PageChord',
     description:
-      'Give bookmarklets superpowers: organize, edit, sync, and run them anywhere - even on CSP-locked pages.',
+      'Run 42 contextual page actions, create visual automations and manage your own JavaScript shortcuts.',
     permissions: ['activeTab', 'scripting', 'storage', 'contextMenus', 'userScripts'],
     optional_permissions: ['bookmarks'],
     optional_host_permissions: ['*://*/*'],
@@ -23,7 +27,7 @@ export default defineConfig({
       128: 'icon/128.png',
     },
     action: {
-      default_title: 'Bookmarklet Plus - command palette',
+      default_title: 'PageChord - command palette',
       default_icon: {
         16: 'icon/16.png',
         32: 'icon/32.png',
@@ -39,6 +43,10 @@ export default defineConfig({
       _execute_action: {
         suggested_key: { default: 'Alt+B' },
         description: 'Open the command palette',
+      },
+      overlay: {
+        suggested_key: { default: 'Alt+Shift+B' },
+        description: 'Show PageChord over the current page',
       },
       'run-slot-1': {
         suggested_key: { default: 'Alt+Shift+1' },
