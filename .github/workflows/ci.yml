@@ -30,7 +30,7 @@ jobs:
         if: matrix.node-version == 24
         uses: actions/upload-artifact@v4
         with:
-          name: bookmarklet-plus-chrome
+          name: pagechord-chrome
           path: .output/*-chrome.zip
           if-no-files-found: error
           # .output/ is a dot-directory; without this the artifact silently
